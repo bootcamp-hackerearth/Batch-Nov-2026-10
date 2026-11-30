@@ -17,3 +17,12 @@ As a result:
 - Marketing campaigns may target customers who have withdrawn their consent.
 - Marketing expenses are wasted due to irrelevant campaign targeting.
 The business needs a centralized Customer Segmentation & Profiling System that can identify duplicate customer records, create unified customer profiles, manage customer consent, and automatically generate and update customer segments for targeted marketing campaigns.
+
+
+
+W1D1
+Created my pod's main Git repository, set up the folder structure (from TDD section 20), and add a README with the problem statement.
+
+W1D3
+Created a config.py file containing project threshold and default settings (from TDD section 19), keeping any secrets in a .env file.
+
