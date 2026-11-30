@@ -1,19 +1,13 @@
 # Batch-Nov-2026-10
+#Practice Branch
 
-# Customer segmentation & profiling (RET-CP-04)
+WEEK 1 DAY 1
+1.Installed git and github
+2.Learned basics of git and github
 
-# Problem Statement
+DAY 2
+1.Learned agile and scrum basics
 
-Currently, customer segments are defined and maintained manually using spreadsheets and are updated only when major marketing campaigns are conducted.
-
-Customer information is duplicated across different systems, resulting in multiple records for the same customer with conflicting details.
-
-Additionally, marketing consent information is not consistently applied across systems.
-
-As a result:
-- Marketing teams target broad customer groups instead of specific audiences.
-- Duplicate customer records lead to inaccurate customer information.
-- Customer segmentation becomes difficult to maintain and reuse.
-- Marketing campaigns may target customers who have withdrawn their consent.
-- Marketing expenses are wasted due to irrelevant campaign targeting.
-The business needs a centralized Customer Segmentation & Profiling System that can identify duplicate customer records, create unified customer profiles, manage customer consent, and automatically generate and update customer segments for targeted marketing campaigns.
+DAY 3
+1.Learned python setup, variables, and data types
+2.Made a basic 4 operaion calculator and a basic grade classifier
