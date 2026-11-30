@@ -1,0 +1,9 @@
+Assignment 4(11/11/2026)
+
+git log 			//Diplay log
+git log --oneline		//Display commits in oneline
+git log -3			//Display last 3 commits
+git log --oneline --graph	//Display commits with a graph representation.
+git log -- file3.txt		//logs of the particular file
+git log --since="3 days ago"	//For tracking last 3 days logs
+git log --follow -- file3.txt	//Track the history of a file, including renames.

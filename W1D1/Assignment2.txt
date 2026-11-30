@@ -1,0 +1,7 @@
+Assignment 2(11/11/2026)
+
+New-Item file3.txt      //Creating new file
+
+git add file3.txt	//Staging the canges
+
+git commit -m "Added file3"	//comming the changes with a message

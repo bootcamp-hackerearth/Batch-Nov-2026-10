@@ -1,0 +1,8 @@
+Assignment 6(11/11/2026)
+
+# Add GitHub repository as remote origin
+git remote add origin https://github.com/lalsen/web-project.git
+
+# Push local commits to GitHub
+git push -u origin master
+

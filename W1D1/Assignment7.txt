@@ -1,0 +1,79 @@
+Assignment 7(11/11/2026)
+
+
+problem statement 8
+
+
+# Navigate to the desired directory
+cd C:\Users\lalse\Documents
+
+# Clone the remote repository
+git clone https://github.com/lalsen/web-project.git
+
+# Navigate into the cloned repository
+cd MyProject
+
+# Check current repository status
+git status
+
+//Made some changes in readme file from github repository
+
+# Pull the latest changes from GitHub
+git pull origin main
+
+# Check repository status
+git status
+
+
+problem statement 9
+
+
+# Create a new file
+New-Item reset-demo.txt
+
+# Add content to the file
+Set-Content reset-demo.txt "Testing Git reset"
+
+# Stage the file
+git add reset-demo.txt
+
+# Unstage the file without deleting its content
+git reset reset-demo.txt
+
+# Check repository status
+git status
+
+
+
+
+# Stage the file
+git add reset-demo.txt
+
+# Commit the changes
+git commit -m "Added reset demo file"
+
+# Undo the latest commit but keep changes staged
+git reset --soft HEAD~1
+
+# Check repository status
+git status
+
+
+# Commit the file again
+git commit -m "Added reset demo file"
+
+# Revert the latest commit
+git revert HEAD
+
+
+# Create an untracked file
+New-Item temp.txt
+
+# Preview untracked files that will be deleted
+git clean -n
+
+# Remove untracked files
+git clean -f
+
+# Check repository status
+git status

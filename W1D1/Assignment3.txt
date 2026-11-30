@@ -1,0 +1,5 @@
+Assignment 3(11/11/2026)
+
+git status	//checking the status
+modified the content in file3.txt
+git status	//checking status again and seen that file3.txt is modified

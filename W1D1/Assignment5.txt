@@ -1,0 +1,32 @@
+Assignment 5(11/11/2026)
+
+# Create a new branch named feature
+git branch feature
+
+# Display all available branches
+git branch
+
+# Switch to the feature branch
+git checkout feature
+
+# Create a new feature branch
+git checkout -b feature2
+
+# Create a new file
+New-Item feature.txt
+
+# Add content to the file
+Set-Content feature.txt "This is a new feature"
+
+# Stage the changes
+git add .
+
+# Commit the changes
+git commit -m "Added new feature"
+
+# Switch back to the main branch
+git checkout main
+
+# Merge the feature branch into main
+git merge feature-branch
+
