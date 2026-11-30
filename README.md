@@ -11,3 +11,7 @@ DAY 2
 DAY 3
 1.Learned python setup, variables, and data types
 2.Made a basic 4 operaion calculator and a basic grade classifier
+
+DAY 4
+1.Learned the concept of loops & string handling
+2.Practiced some questions like multiplication table, number guessing game, price table and string utilization
