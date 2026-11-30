@@ -1,0 +1,68 @@
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ git branch new_branch
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ git checkout new_branch
+Switched to branch 'new_branch'
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ ls
+file1.txt  file2.txt  new_file.txt  read.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git status
+On branch new_branch
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git checkout main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ git checkout new_branch
+Switched to branch 'new_branch'
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ echo "new update from new branch" > read.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git status
+On branch new_branch
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   read.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git add read.txt
+warning: in the working copy of 'read.txt', LF will be replaced by CRLF the next time Git touches it
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git commit -m "Updated the read.txt file from branch"
+[new_branch 67724e7] Updated the read.txt file from branch
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git status
+On branch new_branch
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (new_branch)
+$ git checkout main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ git merge new_branch
+Updating 82ed3a4..67724e7
+Fast-forward
+ read.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$

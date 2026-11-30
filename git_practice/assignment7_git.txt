@@ -1,0 +1,123 @@
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ cd ..
+
+SLIM 5@ISMAIL MINGW64 ~/git_training
+$ git clone https://github.com/ismail2406/git_training.git
+Cloning into 'git_training'...
+remote: Enumerating objects: 8, done.
+remote: Counting objects: 100% (8/8), done.
+remote: Compressing objects: 100% (3/3), done.
+remote: Total 8 (delta 1), reused 8 (delta 1), pack-reused 0 (from 0)
+Receiving objects: 100% (8/8), done.
+Resolving deltas: 100% (1/1), done.
+
+SLIM 5@ISMAIL MINGW64 ~/git_training
+$ cd git_training
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git pull origin main
+From https://github.com/ismail2406/git_training
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ ls
+file1.txt  file2.txt  new_file.txt  read.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ echo "This change will be reverted" >revert.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git add revert.txt
+warning: in the working copy of 'revert.txt', LF will be replaced by CRLF the next time Git touches it
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git commit -m "Add temporary file for revert test"
+[main f794ddb] Add temporary file for revert test
+ 1 file changed, 1 insertion(+)
+ create mode 100644 revert.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git log --oneline
+f794ddb (HEAD -> main) Add temporary file for revert test
+d804eda (origin/main, origin/HEAD) Add new file with initial content
+23e3845 Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git revert --no-edit HEAD
+[main dc9c641] Revert "Add temporary file for revert test"
+ Date: Wed Nov 11 23:48:06 2026 +0530
+ 1 file changed, 1 deletion(-)
+ delete mode 100644 revert.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git log --oneline
+dc9c641 (HEAD -> main) Revert "Add temporary file for revert test"
+f794ddb Add temporary file for revert test
+d804eda (origin/main, origin/HEAD) Add new file with initial content
+23e3845 Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git status
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ ls
+file1.txt  file2.txt  new_file.txt  read.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ touch junk_file.tmp
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git status
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        junk_file.tmp
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git clean -n
+Would remove junk_file.tmp
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git status
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        junk_file.tmp
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git clean -f
+Removing junk_file.tmp
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$ git status
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/git_training (main)
+$

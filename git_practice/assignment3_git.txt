@@ -1,0 +1,24 @@
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ pwd
+/c/Users/SLIM 5/git_training/project
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git status
+On branch master
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ echo "Making changes to a file" > new_file.txt
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git status
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   new_file.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$

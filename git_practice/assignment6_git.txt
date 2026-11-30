@@ -1,0 +1,55 @@
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git remote add origin https://github.com/ismail2406/git_training.git
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git branch -M main
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ git push -u origin main
+remote: Invalid username or token. Password authentication is not supported for operations.
+fatal: Authentication failed for 'https://github.com/ismail2406/git_training.git
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ ggit credential-manager reject https://github.com
+Required command was not provided.
+Unrecognized command or argument 'reject'.
+Unrecognized command or argument 'https://github.com'.
+
+Description:
+
+Usage:
+  git-credential-manager [command] [options]
+
+Options:
+  --no-ui         Do not use graphical user interface prompts
+  --version       Show version information
+  -?, -h, --help  Show help and usage information
+
+Commands:
+  get          [Git] Return a stored credential
+  store        [Git] Store a credential
+  erase        [Git] Erase a stored credential
+  configure    Configure Git Credential Manager as the Git credential helper
+  unconfigure  Unconfigure Git Credential Manager as the Git credential helper
+  diagnose     Run diagnostics and gather logs to diagnose problems with Git
+               Credential Manager
+  azure-repos  Commands for interacting with the Azure Repos host provider
+  github       Commands for interacting with the GitHub host provider
+
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ git push -u origin main
+info: please complete authentication in your browser...
+Enumerating objects: 8, done.
+Counting objects: 100% (8/8), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (4/4), done.
+Writing objects: 100% (8/8), 629 bytes | 314.00 KiB/s, done.
+Total 8 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), done.
+To https://github.com/ismail2406/git_training.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (main)
+$ 

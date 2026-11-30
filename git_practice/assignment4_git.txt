@@ -1,0 +1,30 @@
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ pwd
+/c/Users/SLIM 5/git_training/project
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git log
+commit d804eda5b0d654a2a570ccd9cf733b368c31e911 (HEAD -> master)
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Wed Nov 11 21:12:18 2026 +0530
+
+    Add new file with initial content
+
+commit 23e3845758f5fcd3621a1c5052162bbd95ae98b0
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Wed Nov 11 20:56:47 2026 +0530
+
+    Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git log --oneline
+d804eda (HEAD -> master) Add new file with initial content
+23e3845 Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$ git log --oneline --graph --all --decorate
+* d804eda (HEAD -> master) Add new file with initial content
+* 23e3845 Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/project (master)
+$

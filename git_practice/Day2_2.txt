@@ -1,0 +1,102 @@
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ cat index.html
+<html>
+ <body>
+ <h1>Team Introduction</h1>
+ <p> Heyy, Its ismail and iam a post graduate</p>
+ </body>
+</html>
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git branch
+  add-ismail
+* main
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git checkout -b add-profile-pic
+Switched to a new branch 'add-profile-pic'
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ ls
+README.md  index.html
+
+#Adding Local changes to the html file
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ /c/Windows/System32/notepad.exe index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ cat index.html
+<html>
+ <body>
+ <h1>Team Introduction</h1>
+ <p> Heyy, Its ismail and iam a post graduate</p>
+ <img src="https://via.placeholder.com/150" alt="Profile Picture">
+
+ </body>
+</html>
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ git add index.html
+
+#Commiting the changes locally
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ git commit -m "Added my profile picture"
+[add-profile-pic 9456c01] Added my profile picture
+ 1 file changed, 2 insertions(+)
+
+
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ggit pull --rebase origin add-profile-pic
+remote: Enumerating objects: 5, done.
+remote: Counting objects: 100% (5/5), done.
+remote: Compressing objects: 100% (3/3), done.
+remote: Total 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+Unpacking objects: 100% (3/3), 1007 bytes | 167.00 KiB/s, done.
+From https://github.com/ismail2406/team-intro
+ * branch            add-profile-pic -> FETCH_HEAD
+   134b7b3..393ef9c  add-profile-pic -> origin/add-profile-pic
+Auto-merging index.html
+CONFLICT (content): Merge conflict in index.html
+error: could not apply ff854fb... Added my hobbies
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --t".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply ff854fb... # Added my hobbies
+
+#Encounteres merge conflicts
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic|REBASE 1/1)
+$ /c/Windows/System32/notepad.exe index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic|REBASE 1/1)
+$ git add index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic|REBASE 1/1)
+$ git rebase --continue
+[detached HEAD 9798291] Added my hobbies
+ 1 file changed, 1 insertion(+)
+Successfully rebased and updated refs/heads/add-profile-pic.
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+$ git push origin add-profile-pic
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 353 bytes | 353.00 KiB/s, done.
+Total 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), completed with 1 local object.
+To https://github.com/ismail2406/team-intro.git
+   393ef9c..9798291  add-profile-pic -> add-profile-pic
+
+#Successfully pushed the local commits to github
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-profile-pic)
+
+
+---------------------------------------------------------------------
+

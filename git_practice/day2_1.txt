@@ -1,0 +1,139 @@
+
+SLIM 5@ISMAIL MINGW64 ~/git_training
+$ pwd
+/c/Users/SLIM 5/git_training
+
+SLIM 5@ISMAIL MINGW64 ~/git_training
+$ git clone https://github.com/ismail2406/team-intro.git
+Cloning into 'team-intro'...
+remote: Enumerating objects: 6, done.
+remote: Counting objects: 100% (6/6), done.
+remote: Compressing objects: 100% (4/4), done.
+remote: Total 6 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+Receiving objects: 100% (6/6), done.
+
+SLIM 5@ISMAIL MINGW64 ~/git_training
+$ git status
+fatal: not a git repository (or any of the parent directories): .git
+
+SLIM 5@ISMAIL MINGW64 ~/git_training
+$ cd team-intro
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git branch
+* main
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ ls
+README.md  index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ cat index.html
+<html>
+ <body>
+ <h1>Team Introduction</h1>
+ </body>
+</html>
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git checkout -b add-ismail
+Switched to a new branch 'add-ismail'
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-ismail)
+$ ls
+README.md  index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-ismail)
+$ /c/Windows/System32/notepad.exe index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-ismail)
+$ git status
+On branch add-ismail
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   index.html
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-ismail)
+$ git add index.html
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-ismail)
+$ git commit -m "Added my introdution"
+[add-ismail 11d872a] Added my introdution
+ 1 file changed, 1 insertion(+)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (add-ismail)
+$ git checkout main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git log
+commit ebab24d425f0a9103aeeec5920dbaa0b1ba46c28 (HEAD -> main, origin/main, origin/HEAD)
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Thu Nov 12 22:59:24 2026 +0530
+
+    index file
+
+commit 73e410c3efe203f83fb74c495969167303316530
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Thu Nov 12 22:55:22 2026 +0530
+
+    Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git merge add-ismail
+Updating ebab24d..11d872a
+Fast-forward
+ index.html | 1 +
+ 1 file changed, 1 insertion(+)
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git log
+commit 11d872ac42e80c8cb6ea4f709b8bd467b9b7d145 (HEAD -> main, add-ismail)
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Thu Nov 12 23:23:26 2026 +0530
+
+    Added my introdution
+
+commit ebab24d425f0a9103aeeec5920dbaa0b1ba46c28 (origin/main, origin/HEAD)
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Thu Nov 12 22:59:24 2026 +0530
+
+    index file
+
+commit 73e410c3efe203f83fb74c495969167303316530
+Author: ismail2406 <ismailb2406@gmail.com>
+Date:   Thu Nov 12 22:55:22 2026 +0530
+
+    Initial commit
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git push origin main
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 372 bytes | 372.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To https://github.com/ismail2406/team-intro.git
+   ebab24d..11d872a  main -> main
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+SLIM 5@ISMAIL MINGW64 ~/git_training/team-intro (main)
+$
