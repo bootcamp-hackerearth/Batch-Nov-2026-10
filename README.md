@@ -15,3 +15,7 @@ DAY 3
 DAY 4
 1.Learned the concept of loops & string handling
 2.Practiced some questions like multiplication table, number guessing game, price table and string utilization
+
+DAY 5
+1.Learned the core concepts for Functions, Scope & Comprehensions
+2.Done some questions with docstring, scope and comprehensions
