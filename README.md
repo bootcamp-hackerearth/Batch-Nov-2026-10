@@ -26,3 +26,5 @@ Created my pod's main Git repository, set up the folder structure (from TDD sect
 W1D3
 Created a config.py file containing project threshold and default settings (from TDD section 19), keeping any secrets in a .env file.
 
+W1D4
+Wrote Python classes to model the source_record and identity_link database tables with their required fields.
