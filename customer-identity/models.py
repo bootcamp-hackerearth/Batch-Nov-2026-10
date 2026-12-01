@@ -1,8 +1,11 @@
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from uuid import uuid4
 
 VALID_SOURCES = {"pos", "ecom", "loyalty"}
 VALID_RULES = {"email", "mobile", "probabilistic", "manual"}
+VALID_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
+VALID_CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
 
 
 def clean_name(name: str | None) -> str:
@@ -12,6 +15,7 @@ def clean_name(name: str | None) -> str:
     return " ".join("".join(chars).split())
 
 
+# --- Day 4 (W1D4) ---
 @dataclass
 class SourceRecord:
     source_system: str
@@ -73,6 +77,65 @@ class IdentityLink:
         return (self.source_system, self.source_id)
 
 
+# --- Day 5 (W1D5) ---
+@dataclass
+class GoldenProfile:
+    golden_id: str = field(default_factory=lambda: str(uuid4()))
+    mobile: str | None = None
+    email: str | None = None
+    name: str = ""
+    first_seen: date | None = None
+    last_seen: date | None = None
+    total_spend_12m: float = 0.0
+    visits_12m: int = 0
+    favourite_category: str | None = None
+
+    def __post_init__(self) -> None:
+        self.golden_id = str(self.golden_id).strip()
+        self.mobile = self.mobile.strip() if self.mobile else None
+        self.email = self.email.strip().lower() if self.email else None
+        self.name = clean_name(self.name)
+        self.favourite_category = (
+            self.favourite_category.strip() if self.favourite_category else None
+        )
+
+        if self.first_seen and self.last_seen and self.last_seen < self.first_seen:
+            raise ValueError("last_seen cannot be earlier than first_seen")
+        if float(self.total_spend_12m) < 0:
+            raise ValueError("total_spend_12m cannot be negative")
+        if int(self.visits_12m) < 0:
+            raise ValueError("visits_12m cannot be negative")
+
+        self.total_spend_12m = round(float(self.total_spend_12m), 2)
+        self.visits_12m = int(self.visits_12m)
+
+
+@dataclass
+class Consent:
+    golden_id: str
+    purpose: str
+    granted: bool
+    source: str
+    changed_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+    def __post_init__(self) -> None:
+        self.golden_id = str(self.golden_id).strip()
+        self.purpose = self.purpose.strip().lower()
+        self.source = self.source.strip().lower()
+
+        if self.purpose not in VALID_PURPOSES:
+            raise ValueError(f"Invalid purpose: {self.purpose}")
+        if not isinstance(self.granted, bool):
+            raise ValueError("granted must be a boolean")
+        if self.source not in VALID_CONSENT_SOURCES:
+            raise ValueError(f"Invalid consent source: {self.source}")
+
+
+def summarise_consents(consents: list[Consent]) -> dict[str, bool]:
+    ordered = sorted(consents, key=lambda c: c.changed_at)
+    return {c.purpose: c.granted for c in ordered}
+
+
 if __name__ == "__main__":
     rec = SourceRecord(
         source_system="pos",
@@ -83,12 +146,31 @@ if __name__ == "__main__":
         name_norm="Ananya, Rao!",
         postcode="560001",
     )
+    profile = GoldenProfile(
+        mobile=rec.mobile_norm,
+        email=rec.email_norm,
+        name=rec.name_norm,
+        first_seen=date(2025, 11, 10),
+        last_seen=date(2026, 11, 20),
+        total_spend_12m=14500.5,
+        visits_12m=6,
+        favourite_category="Apparel",
+    )
     link = IdentityLink(
-        golden_id="gp-001",
+        golden_id=profile.golden_id,
         source_system=rec.source_system,
         source_id=rec.source_id,
         match_rule="mobile",
         score=1.0,
     )
+    events = [
+        Consent(profile.golden_id, "marketing_email", True, "web"),
+        Consent(profile.golden_id, "marketing_sms", False, "store"),
+    ]
+    summary = summarise_consents(events)
+    active = [p for p, ok in summary.items() if ok]
+
     print(rec)
     print(link)
+    print(profile)
+    print("Summary:", summary, "| Active:", active)
