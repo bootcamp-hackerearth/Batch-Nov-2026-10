@@ -11,6 +11,6 @@ REVIEW_AUTO_CLOSE_DAYS = 30       # review queue timeout
 MIN_MARKETING_AGE = 18            # R-07
 DEFAULT_COUNTRY_CODE = "+91"      # R-01
 
-# --- Secrets (from .env, never hardcoded) ---
+
 DATABASE_URL = os.getenv("DATABASE_URL")
 API_KEY = os.getenv("API_KEY")
