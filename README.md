@@ -13,3 +13,7 @@ DAY 2
 DAY 3
 1. Learned python setup, variables, and data types
 2. Made a basic 4 operaion calculator and a basic grade classifier
+
+
+DAY 4
+Printed a multiplication table, builded a number-guessing game, wrote string helper functions (palindrome check, word count, title-case), and formated a price table with f-strings.
