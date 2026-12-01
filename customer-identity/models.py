@@ -1,14 +1,13 @@
 from dataclasses import dataclass, field
 from datetime import datetime, date
 from decimal import Decimal
-from typing import Optional, Any, Dict
+from typing import Optional, Any, Dict, List
 from uuid import UUID
 
 
 SOURCE_SYSTEMS = {"pos", "ecom", "loyalty"}
 MATCH_RULES = {"email", "mobile", "probabilistic", "manual"}
-CONSENT_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
-CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
+
 
 
 @dataclass
@@ -60,6 +59,9 @@ class IdentityLink:
     def key(self):
         return (self.source_system, self.source_id)
 
+
+
+
 @dataclass
 class GoldenProfile:
     golden_id: UUID  #Primary key
@@ -84,6 +86,11 @@ class GoldenProfile:
             raise ValueError("Mobile must be in E.164 format (starts with + )")
 
 
+
+CONSENT_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
+CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
+
+
 @dataclass
 class Consent:
     golden_id: UUID          # FK to golden_profile
@@ -94,7 +101,7 @@ class Consent:
 
     def __post_init__(self):
         if self.purpose not in CONSENT_PURPOSES:
-            raise ValueError(f"purposes muste be one of {sorted(CONSENT_PURPOSES)}")
+            raise ValueError(f"purposes must be one of {sorted(CONSENT_PURPOSES)}")
         if self.source not in CONSENT_SOURCES:
             raise ValueError(f"sources must be one of {sorted(CONSENT_SOURCES)}")
 
@@ -116,4 +123,23 @@ class Segment:
         if self.member_count <0:
             raise ValueError("member_count cannot be negetive")
 
-        
+
+AUDIT_ACTIONS ={"merge", "unmerge"}
+
+@dataclass
+class MergeAudit:
+    id: UUID      #primary key
+    action: str
+    golden_id: UUID
+    source_refs: List[Dict[str, str]]
+    performed_by: str
+    performed_at: datetime
+
+    def __post_init__(self):
+        if self.action not in AUDIT_ACTIONS:
+            raise ValueError(f"action must be one of {sorted(AUDIT_ACTIONS)}")
+        if not self.source_refs:
+            raise ValueError("source_refs cannot be empty")
+        if not self.performed_by:
+            raise ValueError("Performed_by is required")
+
