@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime, date
 from decimal import Decimal
-from typing import Optional
+from typing import Optional, Any, Dict
 from uuid import UUID
 
 
@@ -97,3 +97,23 @@ class Consent:
             raise ValueError(f"purposes muste be one of {sorted(CONSENT_PURPOSES)}")
         if self.source not in CONSENT_SOURCES:
             raise ValueError(f"sources must be one of {sorted(CONSENT_SOURCES)}")
+
+
+@dataclass
+class Segment:
+    segment_id: UUID   #primary key
+    name: str
+    rule_json: Dict[str, Any]
+    owner: str
+    late_refreshed: datetime
+    member_count: int
+
+    def __post_init__(self):
+        if not self.name:
+            raise ValueError("name is required")
+        if not isinstance(self.rule_json, dict):
+            raise ValueError("rule_json must be a dictionary")
+        if self.member_count <0:
+            raise ValueError("member_count cannot be negetive")
+
+        

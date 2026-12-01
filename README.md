@@ -31,3 +31,6 @@ Wrote Python classes to model the source_record and identity_link database table
 
 W1D5
 Wrote Python classes to model the GoldenProfile and Consent database tables with their required fields.
+
+W2D1
+Wrote a Python class to model the segment table with its required fields.
