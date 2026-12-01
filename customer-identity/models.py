@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
+from typing import Any
 from uuid import uuid4
 
 VALID_SOURCES = {"pos", "ecom", "loyalty"}
@@ -36,8 +37,8 @@ class SourceRecord:
         if not self.source_id:
             raise ValueError("source_id cannot be empty")
 
-        self.mobile_norm = self.mobile_norm.strip() if self.mobile_norm else None
-        self.email_norm = self.email_norm.strip().lower() if self.email_norm else None
+        self.mobile_norm = (self.mobile_norm.strip() or None) if self.mobile_norm else None
+        self.email_norm = (self.email_norm.strip().lower() or None) if self.email_norm else None
         self.name_norm = clean_name(self.name_norm)
         self.postcode = self.postcode.strip()
 
@@ -61,6 +62,8 @@ class IdentityLink:
         self.source_id = self.source_id.strip()
         self.match_rule = self.match_rule.strip().lower()
 
+        if not self.golden_id:
+            raise ValueError("golden_id cannot be empty")
         if self.source_system not in VALID_SOURCES:
             raise ValueError(f"Invalid source_system: {self.source_system}")
         if not self.source_id:
@@ -92,11 +95,14 @@ class GoldenProfile:
 
     def __post_init__(self) -> None:
         self.golden_id = str(self.golden_id).strip()
-        self.mobile = self.mobile.strip() if self.mobile else None
-        self.email = self.email.strip().lower() if self.email else None
+        if not self.golden_id:
+            raise ValueError("golden_id cannot be empty")
+
+        self.mobile = (self.mobile.strip() or None) if self.mobile else None
+        self.email = (self.email.strip().lower() or None) if self.email else None
         self.name = clean_name(self.name)
         self.favourite_category = (
-            self.favourite_category.strip() if self.favourite_category else None
+            (self.favourite_category.strip() or None) if self.favourite_category else None
         )
 
         if self.first_seen and self.last_seen and self.last_seen < self.first_seen:
@@ -123,12 +129,45 @@ class Consent:
         self.purpose = self.purpose.strip().lower()
         self.source = self.source.strip().lower()
 
+        if not self.golden_id:
+            raise ValueError("golden_id cannot be empty")
         if self.purpose not in VALID_PURPOSES:
             raise ValueError(f"Invalid purpose: {self.purpose}")
         if not isinstance(self.granted, bool):
             raise ValueError("granted must be a boolean")
         if self.source not in VALID_CONSENT_SOURCES:
             raise ValueError(f"Invalid consent source: {self.source}")
+
+
+# --- Day 6 (W2D1) ---
+@dataclass
+class Segment:
+    """Segment definition and membership metadata (table: segment)."""
+
+    segment_id: str = field(default_factory=lambda: str(uuid4()))
+    name: str = ""
+    rule_json: dict[str, Any] = field(default_factory=dict)
+    owner: str = ""
+    last_refreshed: datetime | None = None
+    member_count: int = 0
+
+    def __post_init__(self) -> None:
+        self.segment_id = str(self.segment_id).strip()
+        self.name = self.name.strip()
+        self.owner = self.owner.strip()
+
+        if not self.segment_id:
+            raise ValueError("segment_id cannot be empty")
+        if not self.name:
+            raise ValueError("segment name cannot be empty")
+        if not isinstance(self.rule_json, dict) or not self.rule_json:
+            raise ValueError("rule_json must be a non-empty dictionary")
+        if not self.owner:
+            raise ValueError("owner cannot be empty")
+        if int(self.member_count) < 0:
+            raise ValueError("member_count cannot be negative")
+
+        self.member_count = int(self.member_count)
 
 
 def summarise_consents(consents: list[Consent]) -> dict[str, bool]:
@@ -168,9 +207,24 @@ if __name__ == "__main__":
         Consent(profile.golden_id, "marketing_sms", False, "store"),
     ]
     summary = summarise_consents(events)
-    active = [p for p, ok in summary.items() if ok]
 
-    print(rec)
-    print(link)
-    print(profile)
-    print("Summary:", summary, "| Active:", active)
+    # Day 6 demo: dict for rule_json + set for unique segment membership
+    matched_ids: set[str] = {profile.golden_id}
+    apparel_vip_segment = Segment(
+        name="High Spend Apparel Email",
+        rule_json={
+            "logic": "AND",
+            "conditions": [
+                {"field": "total_spend_12m", "op": ">=", "value": 10000},
+                {"field": "favourite_category", "op": "=", "value": "Apparel"},
+                {"field": "consent.marketing_email", "op": "=", "value": True},
+            ],
+        },
+        owner="marketing_analyst_01",
+        last_refreshed=datetime.now(timezone.utc),
+        member_count=len(matched_ids),
+    )
+
+    print("Consent Summary:", summary)
+    print("Segment:", apparel_vip_segment)
+    print("Member IDs (set):", matched_ids)
