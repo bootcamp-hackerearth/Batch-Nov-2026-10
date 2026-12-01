@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, date
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID
@@ -7,6 +7,8 @@ from uuid import UUID
 
 SOURCE_SYSTEMS = {"pos", "ecom", "loyalty"}
 MATCH_RULES = {"email", "mobile", "probabilistic", "manual"}
+CONSENT_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
+CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
 
 
 @dataclass
@@ -57,3 +59,41 @@ class IdentityLink:
     @property
     def key(self):
         return (self.source_system, self.source_id)
+
+@dataclass
+class GoldenProfile:
+    golden_id: UUID  #Primary key
+    mobile: Optional[str]  #E.164
+    email: Optional[str]
+    name: str
+    first_seen: date
+    last_seen: date
+    total_spend_12m: Decimal
+    visits_12m: int
+    favourite_category: str
+
+    def __post_init__(self):
+        self.total_spend_12m = Decimal(str(self.total_spend_12m)).quantize(Decimal("0.01"))
+        if abs(self.total_spend_12m) >= Decimal("10000000000"):
+            raise ValueError("total_spend_12m must fit NUMERIC(12,2)")
+        if self.visits_12m < 0:
+            raise ValueError("Visits_12m cannot be negetive")
+        if self.first_seen > self.last_seen:
+            raise ValueError("First_seen cannot be after last_seen")
+        if self.mobile is not None and not self.mobile.startswith("+"):
+            raise ValueError("Mobile must be in E.164 format (starts with + )")
+
+
+@dataclass
+class Consent:
+    golden_id: UUID          # FK to golden_profile
+    purpose: str
+    granted: bool
+    source: str
+    changed_at: datetime
+
+    def __post_init__(self):
+        if self.purpose not in CONSENT_PURPOSES:
+            raise ValueError(f"purposes muste be one of {sorted(CONSENT_PURPOSES)}")
+        if self.source not in CONSENT_SOURCES:
+            raise ValueError(f"sources must be one of {sorted(CONSENT_SOURCES)}")
