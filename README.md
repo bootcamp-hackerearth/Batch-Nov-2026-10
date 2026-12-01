@@ -17,3 +17,6 @@ DAY 3
 
 DAY 4
 Printed a multiplication table, builded a number-guessing game, wrote string helper functions (palindrome check, word count, title-case), and formated a price table with f-strings.
+
+DAY 5
+Made a calculator with functions, tested global/nonlocal scope
