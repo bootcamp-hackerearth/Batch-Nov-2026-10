@@ -28,3 +28,6 @@ Created a config.py file containing project threshold and default settings (from
 
 W1D4
 Wrote Python classes to model the source_record and identity_link database tables with their required fields.
+
+W1D5
+Wrote Python classes to model the GoldenProfile and Consent database tables with their required fields.
