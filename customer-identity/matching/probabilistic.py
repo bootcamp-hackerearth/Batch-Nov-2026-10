@@ -1,12 +1,17 @@
 import math
 from dataclasses import dataclass
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Tuple
 from matching.deterministic import deterministic_rule
+
+from collections import defaultdict
+from datetime import datetime, timedelta
+from itertools import combinations
+from uuid import uuid4
 
 import jellyfish
 
 import config
-from models import SourceRecord
+from models import ReviewItem, SourceRecord
 
 NAME_WEIGHT = 0.5
 ADDRESS_WEIGHT = 0.3
@@ -73,3 +78,63 @@ def score_match(
     decision = classify_score(score)
     rule = "probabilistic" if decision != "no_match" else None
     return MatchResult(decision, rule, round(score, 3), name_sim, address_sim, pattern_sim)
+
+
+def find_probable_matches(
+    records: List[SourceRecord],
+    now: datetime,
+    addresses: Optional[Dict[tuple, str]] = None,
+    spends: Optional[Dict[tuple, Dict[str, float]]] = None,
+):
+    # """Returns (to_merge, to_review).
+    # to_merge: list of (record_a, record_b, MatchResult)
+    # to_review: list of ReviewItem"""
+    addresses = addresses or {}
+    spends = spends or {}
+
+    by_postcode = defaultdict(list)
+    for r in records:
+        if r.postcode:
+            by_postcode[r.postcode].append(r)
+
+    to_merge, to_review = [], []
+    for group in by_postcode.values():
+        for a, b in combinations(group, 2):
+            result = score_match(a, b,
+                                 addresses.get(a.key), addresses.get(b.key),
+                                 spends.get(a.key), spends.get(b.key))
+            if result.match_rule in ("email", "mobile"):
+                continue                      # deterministic: F-02 handles it
+            if result.decision == "merge":
+                to_merge.append((a, b, result))
+            elif result.decision == "review":
+                to_review.append(ReviewItem(uuid4(), a.key, b.key, result.score, now))
+    return to_merge, to_review
+
+
+def decide_review(item: ReviewItem, decision: str, reviewer: str, now: datetime) -> ReviewItem:
+    if item.status != "open":
+        raise ValueError("review item already decided")          # API: 409
+    if decision == "merge":
+        item.status = "merged"
+    elif decision == "keep_separate":
+        item.status = "kept_separate"
+    else:
+        raise ValueError("decision must be 'merge' or 'keep_separate'")
+    item.decided_by = reviewer
+    item.decided_at = now
+    return item
+
+
+def auto_close_stale(items: List[ReviewItem], now: datetime) -> int:
+    cutoff = now - timedelta(days=config.REVIEW_AUTO_CLOSE_DAYS)
+    closed = 0
+    for item in items:
+        if item.status == "open" and item.created_at <= cutoff:
+            item.status = "auto_closed"
+            item.decided_by = "system"
+            item.decided_at = now
+            closed += 1
+    return closed
+
+

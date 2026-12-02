@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime, date
 from decimal import Decimal
-from typing import Optional, Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
 
@@ -143,3 +143,24 @@ class MergeAudit:
         if not self.performed_by:
             raise ValueError("Performed_by is required")
 
+
+
+REVIEW_STATUSES = {"open", "merged", "kept_separate", "auto_closed"}
+
+
+@dataclass
+class ReviewItem:
+    # """A probable match waiting for review. The TDD has no table for this."""
+    item_id: UUID
+    record_a: Tuple[str, str]             # (source_system, source_id)
+    record_b: Tuple[str, str]
+    score: Decimal
+    created_at: datetime
+    status: str = "open"
+    decided_by: Optional[str] = None
+    decided_at: Optional[datetime] = None
+
+    def __post_init__(self):
+        if self.status not in REVIEW_STATUSES:
+            raise ValueError(f"status must be one of {sorted(REVIEW_STATUSES)}")
+        self.score = Decimal(str(self.score)).quantize(Decimal("0.001"))

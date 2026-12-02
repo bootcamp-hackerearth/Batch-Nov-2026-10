@@ -44,3 +44,6 @@ Check: Loyality mobile number is taken as plain number but in BRD it is given as
 
 W2D4
 Implemented F-02 (Deterministic Matching) to match customer records when verified emails or normalized mobile numbers are identical.
+
+W2D5
+Implemented F-03 (Probabilistic Matching) using Jaro-Winkler name similarity (≥ 0.85) + matching postcode, and build F-04 (Merge and Unmerge) to combine records into one golden profile.
