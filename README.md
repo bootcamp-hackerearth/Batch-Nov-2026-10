@@ -41,3 +41,6 @@ Wrote a Python class to model MergeAudit model and match scoring function
 W2D3
 Implemented the Golden Profile Recalculation (F-05) algorithm as a pure function, and build F-01 to load customer records from three sources (point-of-sale, e-commerce, and loyalty).
 Check: Loyality mobile number is taken as plain number but in BRD it is given as mobile hash
+
+W2D4
+Implemented F-02 (Deterministic Matching) to match customer records when verified emails or normalized mobile numbers are identical.

@@ -1,6 +1,7 @@
 import math
 from dataclasses import dataclass
 from typing import Dict, Optional
+from matching.deterministic import deterministic_rule
 
 import jellyfish
 
@@ -46,10 +47,10 @@ def score_match(
         spend_b: Optional[Dict[str, float]]= None,
 ) -> MatchResult:
 
-    if (a.email_verified and b.email_verified and a.email_norm is not None and a.email_norm == b.email_norm):
-        return MatchResult("merge", "email", 1.0)
-    if a.mobile_norm is not None and a.mobile_norm == b.mobile_norm:
-        return MatchResult("merge", "mobile", 1.0)
+        # F-02 / R-02: deterministic match (never on name alone)
+    det_rule = deterministic_rule(a, b)
+    if det_rule:
+        return MatchResult("merge", det_rule, 1.0)
 
     #postcode matching(postcode should be same(F-03))
     if a.postcode is None or a.postcode != b.postcode:

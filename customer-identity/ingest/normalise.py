@@ -6,7 +6,7 @@ from typing import Iterable, List, Optional, Tuple
 import config
 from models import SourceRecord
 
-# Which key in each source's rows holds which value (my assumption, see notes)
+# Which key in each source's rows holds which value !!!
 SOURCE_FIELDS = {
     "pos":     {"id": "id",        "mobile": "mobile", "email": "email", "name": "name"},
     "ecom":    {"id": "account_id", "mobile": "phone",  "email": "email", "name": "name"},
@@ -15,8 +15,8 @@ SOURCE_FIELDS = {
 
 
 def normalise_mobile(raw) -> Optional[str]:
-    """R-01: E.164. Indian numbers without a country code get +91.
-    Returns None if the number is rejected (fewer than 10 digits, etc.)."""
+    # R-01: E.164. Indian numbers without a country code get +91.
+    # Returns None if the number is rejected (fewer than 10 digits, etc.).
     if raw is None:
         return None
     text = str(raw).strip()
@@ -36,7 +36,7 @@ def normalise_mobile(raw) -> Optional[str]:
 
 
 def normalise_email(raw) -> Optional[str]:
-    """Lower case and trimmed."""
+    # """Lower case and trimmed."""
     if raw is None:
         return None
     text = str(raw).strip().lower()
@@ -44,7 +44,7 @@ def normalise_email(raw) -> Optional[str]:
 
 
 def normalise_name(raw) -> Optional[str]:
-    """Upper case, punctuation removed, extra spaces collapsed."""
+    # """Upper case, punctuation removed, extra spaces collapsed."""
     if raw is None:
         return None
     text = re.sub(r"[^\w\s]", "", str(raw).upper())
@@ -55,8 +55,8 @@ def normalise_name(raw) -> Optional[str]:
 def load_records(
     source: str, rows: Iterable[dict], loaded_at: datetime
 ) -> Tuple[List[SourceRecord], List[dict]]:
-    """F-01: turn raw rows from one source into SourceRecord objects.
-    Returns (records, rejected)."""
+    # F-01: turn raw rows from one source into SourceRecord objects.
+    # Returns (records, rejected).
     if source not in SOURCE_FIELDS:
         raise ValueError(f"unknown source: {source}")   # API: 400
     fields = SOURCE_FIELDS[source]
@@ -91,6 +91,6 @@ def load_records(
 
 
 def read_ndjson(path: str) -> List[dict]:
-    """Read a file with one JSON record per line (the API will send NDJSON)."""
+    # """Read a file with one JSON record per line (the API will send NDJSON)."""
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
