@@ -112,7 +112,7 @@ class Segment:
     name: str
     rule_json: Dict[str, Any]
     owner: str
-    late_refreshed: datetime
+    last_refreshed: datetime
     member_count: int
 
     def __post_init__(self):
@@ -150,7 +150,7 @@ REVIEW_STATUSES = {"open", "merged", "kept_separate", "auto_closed"}
 
 @dataclass
 class ReviewItem:
-    # """A probable match waiting for review. The TDD has no table for this."""
+    # A probable match waiting for review. The TDD has no table for this.
     item_id: UUID
     record_a: Tuple[str, str]             # (source_system, source_id)
     record_b: Tuple[str, str]

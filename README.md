@@ -53,3 +53,6 @@ Implemented F-05 (Golden Profile) to pick the best verified mobile/email/name an
 
 W3D2
 Implement F-07 (Segment Builder) to filter golden profiles based on rules (e.g., spend >= 10,000, category = 'Apparel', and email consent = true).
+
+W3D3
+Implement F-08 (Segment Refresh & Export) scheduled at 03:00 IST, and enforce rules R-01 (E.164 phone format), R-02 (no name-only matching), and R-03 (auto-merge at ≥ 0.90 score; review between 0.70–0.89).
