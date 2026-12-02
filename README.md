@@ -50,3 +50,6 @@ Implemented F-03 (Probabilistic Matching) using Jaro-Winkler name similarity (â‰
 
 W3D1
 Implemented F-05 (Golden Profile) to pick the best verified mobile/email/name and dates, and F-06 (Consent) to track marketing/analytics consent flags per customer.
+
+W3D2
+Implement F-07 (Segment Builder) to filter golden profiles based on rules (e.g., spend >= 10,000, category = 'Apparel', and email consent = true).
