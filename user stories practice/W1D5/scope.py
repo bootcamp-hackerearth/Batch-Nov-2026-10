@@ -1,12 +1,12 @@
 global_value = 10
 
 
-def demonstrate_local_scope() -> None:
+def demonstrate_local_scope():
     local_value = "This variable exists only inside this function."
     print(f"Local scope: {local_value}")
 
 
-def update_global_scope() -> None:
+def update_global_scope():
     global global_value
     global_value += 1
     print(f"Global scope: global_value is now {global_value}.")
@@ -23,7 +23,7 @@ def create_counter():
     return increment
 
 
-def main() -> None:
+def main():
     print(f"Global value before update: {global_value}")
     demonstrate_local_scope()
     update_global_scope()
