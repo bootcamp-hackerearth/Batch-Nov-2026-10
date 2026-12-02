@@ -47,3 +47,6 @@ Implemented F-02 (Deterministic Matching) to match customer records when verifie
 
 W2D5
 Implemented F-03 (Probabilistic Matching) using Jaro-Winkler name similarity (≥ 0.85) + matching postcode, and build F-04 (Merge and Unmerge) to combine records into one golden profile.
+
+W3D1
+Implemented F-05 (Golden Profile) to pick the best verified mobile/email/name and dates, and F-06 (Consent) to track marketing/analytics consent flags per customer.
