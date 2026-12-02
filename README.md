@@ -34,3 +34,6 @@ Wrote Python classes to model the GoldenProfile and Consent database tables with
 
 W2D1
 Wrote a Python class to model the segment table with its required fields.
+
+W2D2
+Wrote a Python class to model MergeAudit model and match scoring function
