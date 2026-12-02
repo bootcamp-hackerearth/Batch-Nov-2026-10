@@ -7,6 +7,7 @@ VALID_SOURCES = {"pos", "ecom", "loyalty"}
 VALID_RULES = {"email", "mobile", "probabilistic", "manual"}
 VALID_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
 VALID_CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
+VALID_AUDIT_ACTIONS = {"merge", "unmerge"}
 
 
 def clean_name(name: str | None) -> str:
@@ -170,6 +171,36 @@ class Segment:
         self.member_count = int(self.member_count)
 
 
+# --- Day 7 (W2D2) ---
+@dataclass
+class MergeAudit:
+    """Merge and unmerge history record (table: merge_audit)."""
+
+    id: str = field(default_factory=lambda: str(uuid4()))
+    action: str = "merge"
+    golden_id: str = ""
+    source_refs: list[dict[str, str]] = field(default_factory=list)
+    performed_by: str = "system"
+    performed_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+    def __post_init__(self) -> None:
+        self.id = str(self.id).strip()
+        self.action = self.action.strip().lower()
+        self.golden_id = str(self.golden_id).strip()
+        self.performed_by = self.performed_by.strip()
+
+        if not self.id:
+            raise ValueError("id cannot be empty")
+        if self.action not in VALID_AUDIT_ACTIONS:
+            raise ValueError(f"Invalid action: {self.action}")
+        if not self.golden_id:
+            raise ValueError("golden_id cannot be empty")
+        if not isinstance(self.source_refs, list) or not self.source_refs:
+            raise ValueError("source_refs must be a non-empty list")
+        if not self.performed_by:
+            raise ValueError("performed_by cannot be empty")
+
+
 def summarise_consents(consents: list[Consent]) -> dict[str, bool]:
     ordered = sorted(consents, key=lambda c: c.changed_at)
     return {c.purpose: c.granted for c in ordered}
@@ -228,3 +259,13 @@ if __name__ == "__main__":
     print("Consent Summary:", summary)
     print("Segment:", apparel_vip_segment)
     print("Member IDs (set):", matched_ids)
+
+    audit = MergeAudit(
+        action="merge",
+        golden_id=profile.golden_id,
+        source_refs=[
+            {"source_system": rec.source_system, "source_id": rec.source_id},
+        ],
+        performed_by="system",
+    )
+    print("MergeAudit:", audit)
