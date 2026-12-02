@@ -37,3 +37,7 @@ Wrote a Python class to model the segment table with its required fields.
 
 W2D2
 Wrote a Python class to model MergeAudit model and match scoring function
+
+W2D3
+Implemented the Golden Profile Recalculation (F-05) algorithm as a pure function, and build F-01 to load customer records from three sources (point-of-sale, e-commerce, and loyalty).
+Check: Loyality mobile number is taken as plain number but in BRD it is given as mobile hash
