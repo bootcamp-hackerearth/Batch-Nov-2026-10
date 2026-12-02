@@ -1,0 +1,168 @@
+Git notes
+
+Repository (Repo)
+A repository is simply a project folder that Git tracks
+
+Local Repository
+The Git repository stored on your own computer (Stored on .git)
+
+Remote repository
+A repository hosted online, as GitHub
+
+Origin
+origin is the conventional default name given to a remote repository
+
+Working Directory
+Current Working file in my understanding
+
+Staging Area
+Before saving a snapshot, we tell Git which changes we want to include
+(git add)
+
+Index
+The Index is another name for the Staging Area.
+
+Commit
+A commit is a saved snapshot of our selected changes (on our local repository)
+(git commit -m "message")
+
+Push and Pull
+Push: Send our local commits to GitHub.
+Pull: Fetch and integrate changes from the remote repository into our current local branch.
+
+Branch
+A branch lets us work on a separate line of development without directly changing the main branch.
+
+Upstream Branch
+An upstream branch is the remote-tracking branch associated with your local branch
+
+Remote-tracking Branch
+A remote-tracking branch represents the last known state of a branch on a remote repository
+
+git fetch: downloads changes from the remote repository but doesn't integrate them into your current branch
+git pull: fetches and integrates those changes
+
+Pull Request: The request and review process.
+Merge: The actual integration of changes from one branch into another.
+
+Merge: combines branch histories and can create a merge commit.
+Rebase: replays commits on top of another base, creating new commit IDs.
+
+HEAD
+Usually points to the current branch's latest commit, but can point directly to a commit in detached HEAD state
+
+README - An instruction manual for your project (README.md)
+
+Git tags
+Tags are used to mark specific points in your project's history, commonly software releases (git tag - Lists tags)
+
+Issues
+Used to report bugs, suggest features and track development tasks
+
+Code Review
+Teammates examine your code and provide suggestions before merging.
+
+
+.gitignore
+We use .gitignore to tell Git which files and folders it should ignore.
+Mostly, .env	--May contain passwords and secrets,
+venv/	--Local Python environment,
+__pycache__/	--Automatically generated Python files,
+.pytest_cache	--Automatically generated test cache
+
+
+Simple work on git
+
+$export PS1="Mydevice \w \$ "
+
+git config --global user.name "My Name"
+git config --global user.email "mymail@email.com"
+
+git config --list
+
+mkdir folder1
+cd folder1
+git init
+
+git status
+
+touch README.md
+git add README.md
+
+git commit -m "First Commit"
+git log
+
+git remote add origin GITHUB URL
+git branch -M main
+git push -u origin main
+
+git switch -c newbranch
+
+touch newfile.txt
+git add .
+git commit -m "Added contented to newly created branch"
+git push -u origin newbranch
+
+git log
+git status
+
+
+Basic Commands
+git clone URL
+git init
+git status
+git commit -m "message"
+git commit --amend (	Replaces the previous commit with an updated commit. Avoid amending shared commits)
+git log
+git branch
+git switch BRANCHNAME
+git switch -c BRANCHNAME
+
+Intermediate Commands
+git diff (Shows the differences between your modified files and the last committed version)
+git diff --staged (Shows the differences between staged changes and the previous commit)
+git show (Displays information about a particular commit, including its changes)
+~~~ git show COMMIT_ID
+git log --oneline (Displays commit history in a compact format)
+
+git restore FILENAME (Discards modifications in a file that haven't been staged)
+git restore --staged FILENAME (Removes a file from the staging area without deleting your actual modifications)
+git revert COMMIT_ID (Creates a new commit that reverses the changes introduced by an earlier commit)
+
+git reset --soft HEAD~1
+git reset --mixed HEAD~1
+git reset --hard HEAD~1
+
+--soft	(Removes the last commit but keeps changes staged)
+--mixed	(Removes the last commit and unstages changes)
+--hard	(Removes the last commit and discards tracked changes)
+
+git remote -v (Displays the remote repositories connected to your local repository)
+git fetch origin (Downloads the latest changes and remote branch information)
+git pull origin main (Fetches and integrates changes from the remote repository)
+
+git branch -a (Lists local and remote-tracking branches)
+git switch -c NEWBRANCH (Creates and switches to a new branch)
+git branch -d NEWBRANCH (Deletes a local branch that has been merged)
+git branch -D NEWBRANCH (Force-deletes a local branch. Be careful: this can discard unmerged work)
+git switch - (Switches back to the previously checked-out branch)
+git stash (Temporarily stores your uncommitted tracked changes)
+git stash list (Displays your saved stashes)
+git stash pop (Restores the latest stash and removes it from the stash list if successful)
+
+git rm FILENAME	(Remove a tracked file)
+git mv OLD NEW (Rename or move a tracked file)
+git fetch --all	(Fetch from all configured remotes)
+
+git switch main
+git merge feature-login (This integrate the changes from "feature-login" into "main")
+git merge --abort (Aborts an in-progress merge)
+
+git rebase main (Replays your branch commits on top of main)
+git rebase --abort (Aborts an in-progress rebase)
+git rebase --continue	(Continues a rebase after resolving conflicts)
+
+git cherry-pick COMMIT_ID (Applies a particular commit to your current branch)
+git fetch --prune (Fetches remote updates and removes stale remote-tracking references)
+
+git clean -n (Previews which untracked files would be removed. It doesn't actually remove them)
