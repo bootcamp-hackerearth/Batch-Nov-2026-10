@@ -59,3 +59,6 @@ Implemented F-08 (Segment Refresh & Export) scheduled at 03:00 IST, and enforce 
 
 W3D4
 Enforced compliance rules R-04 (remove withdrawn consent within 24h), R-05 (block sensitive attributes), R-06 (export only golden_id and channel), and R-07 (exclude customers under 18 from marketing).
+
+W3D5
+Wrote pytest unit tests for every function you built in Sprint 1 and  all tests passed.
