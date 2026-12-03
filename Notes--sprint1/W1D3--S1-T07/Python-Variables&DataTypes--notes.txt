@@ -1,0 +1,360 @@
+Python Notes
+
+Python is a high-level, general-purpose programming language.
+It is used for web development, automation, data analysis, AI, scripting and more.
+
+
+Python Interpreter
+The interpreter is responsible for executing Python code.
+
+Python Installation
+Download Python from https://www.python.org/downloads/
+
+During installation on Windows, make sure to check Add Python to PATH.
+
+To verify the installation:
+python --version
+
+
+VS Code
+VS Code is a code editor used to write and manage code.
+
+We need to install Python separately and install the Python extension in VS Code.
+
+Basic steps:
+1. Install Python.
+2. Install VS Code.
+3. Install the Python extension from Microsoft.
+4. Create a file with .py extension.
+5. Select the Python interpreter.
+6. Run the Python file.
+Python File
+
+Python files are saved with the .py extension.
+
+Example: main.py
+
+Running a Python File
+python main.py
+
+Terminal
+A place where we execute commands and run Python programs.
+
+
+Variables
+A variable is a name used to refer to a value in a program.
+
+Example:
+name = "Arun"
+age = 22
+
+Here, name and age are variables.
+
+Assignment Operator (=)
+The = operator is used to assign a value to a variable.
+
+Example:
+age = 22
+
+It assigns the value 22 to the variable age
+It is not used for comparison.
+
+Dynamic Typing
+Python is dynamically typed, which means we don't need to declare the data type of a variable before assigning a value.
+
+Example:
+age = 22
+age = "Twenty Two"
+The same variable can refer to different types of values during execution.
+
+Variable Naming Rules
+- A variable name can contain letters, numbers and underscores.
+- It cannot start with a number.
+- It cannot contain spaces.
+- It cannot be a Python keyword.
+- Variable names are case-sensitive.
+
+Valid:
+name = "Arun"
+student_age = 22
+age2 = 25
+
+Invalid:
+2age = 22
+student name = "Arun"
+
+Case Sensitive
+Python treats uppercase and lowercase letters differently.
+
+Example:
+name = "Arun"
+Name = "Kumar"
+Both are treated as separate variables.
+
+
+Naming Convention (snake_case)
+Words are written in lowercase and separated using underscores.
+
+Example:
+first_name = "Arun"
+total_marks = 450
+
+Multiple Variable Assignment
+We can assign multiple values to multiple variables in a single line.
+
+Example:
+name, age, city = "Arun", 22, "Chennai"
+
+
+We can also assign the same value to multiple variables.
+Example:
+a = b = c = 10
+
+Variable Reassignment
+Assigning a new value to an existing variable is called reassignment.
+
+Example:
+city = "Chennai"
+city = "Coimbatore"
+Now the variable city refers to "Coimbatore".
+
+Updating Variables
+We can update an existing variable using its previous value.
+
+Example:
+count = 5
+count = count + 1
+Now count becomes 6.
+The right side is evaluated first, and then the result is assigned to count.
+
+Shortcut Assignment Operators
+These operators provide a shorter way to update variables.
+
+Example:
+count += 1
+count -= 1
+count *= 2
+count /= 2
+
+Printing Variables
+We can use print() to display variable values.
+
+Example:
+name = "Arun"
+age = 22
+
+print(name)
+print(age)
+
+Combining Text and Variables
+Example:
+name = "Arun"
+print("My name is", name)
+
+f-String
+An f-string allows us to insert variable values directly inside a string.
+
+Example:
+name = "Arun"
+age = 22
+
+print(f"My name is {name} and I am {age} years old.")
+The f before the quotation mark allows Python to evaluate expressions inside curly brackets.
+
+Comments
+Comments are used to write explanations inside code. Python ignores comments during execution.
+
+Example:
+# This is a comment
+age = 22
+
+Checking Variable Type
+We can use type() to identify the data type of a variable.
+
+Example:
+age = 22
+print(type(age))
+
+o/p: <class 'int'>
+
+Variable vs Value
+Variable: The name used to refer to a value.
+Value: The actual data assigned to the variable.
+
+Variables and Objects
+In Python, a variable name refers to an object.
+
+Example:
+number = 10
+number = 20
+
+Initially, number refers to the integer object 10.
+After reassignment, number refers to 20.
+The original integer 10 is not modified.
+
+
+Data Types
+A data type tells us what kind of value we are working with.
+
+int (Integer)
+Used to store whole numbers without decimal points.
+
+Example:
+age = 22
+quantity = 100
+temperature = -5
+
+float
+Used to store numbers with decimal points.
+
+Example:
+price = 99.50
+height = 5.8
+average = 72.5
+
+str (String)
+Used to store text.
+Strings can be written using single or double quotation marks.
+
+Example:
+name = "Arun"
+city = 'Chennai'
+
+bool (Boolean)
+Used to represent either True or False.
+
+Example:
+is_active = True
+is_logged_in = False
+Boolean values are commonly used in conditions and decision-making.
+Note: True and False start with capital letters.
+
+
+list
+A list stores multiple values in a single variable.
+Lists are ordered and mutable.
+Mutable means we can modify the values after creating the list.
+
+Example:
+fruits = ["apple", "banana", "mango"]
+Accessing elements:
+print(fruits[0])
+
+o/p: apple
+
+Modify Elements
+fruits[1] = "orange"
+
+tuple
+A tuple stores multiple values.
+Tuples are ordered and immutable.
+Immutable means we cannot modify the elements after creating the tuple.
+
+Example:
+coordinates = (10, 20)
+
+To Access elements
+print(coordinates[0])
+
+set
+A set stores unique values.
+Duplicate values are automatically removed.
+
+Example:
+numbers = {1, 2, 3, 3}
+
+The resulting set contains only 1, 2 and 3.
+Sets do not support accessing elements using positional indexes.
+
+dict (Dictionary)
+A dictionary stores data in key-value pairs.
+key:value
+
+Example:
+student = {
+    "name": "Arun",
+    "age": 22,
+    "city": "Chennai"
+}
+
+Access a value using its key:
+print(student["name"])
+
+NoneType
+None represents the absence of a value.
+
+Example:
+result = None
+It is different from 0, False or an empty string.
+
+Type Conversion
+Type conversion means converting a value from one data type to another.
+
+Example:
+number = 50
+text = str(number)
+
+age = "22"
+age = int(age)
+Here, the string "22" is converted into an integer.
+
+int() - Converts a compatible value into an integer.
+float() - Converts a compatible value into a float.
+str() - Converts a value into a string.
+bool() - Converts a value into a Boolean.
+
+Mutable vs Immutable
+Mutable: Objects that can be modified after creation.
+list
+dictionary
+set
+
+numbers = [10, 20, 30]
+numbers[0] = 100
+Here, the original list is modified because lists are mutable.
+
+But strings are immutable.
+Example:
+name = "Python"
+name = name + " Language"
+This creates a new string and assigns it to the variable name.
+
+Immutable: Objects that cannot be modified after creation.
+int
+float
+string
+bool
+tuple
+
+Useful Built-in Functions
+print()    # Displays output
+type()     # Checks data type
+input()    # Takes input from the user
+int()      # Converts to integer
+float()    # Converts to float
+str()      # Converts to string
+len()      # Returns the number of items
+
+Taking User Input
+We use input() to get information from the user.
+
+Example:
+name = input("Enter your name: ")
+print(f"Hello, {name}")
+Important: input() returns a string by default, even if the user enters a number.
+
+If we need an integer:
+age = int(input("Enter your age: "))
+
+Important Things to Remember
+- Python is dynamically typed.
+- = is used for assignment.
+- == is used for comparison.
+- Variable names are case-sensitive.
+- Python commonly follows snake_case naming.
+- type() is used to check data types.
+- input() returns a string by default.
+- Lists, dictionaries and sets are mutable.
+- Strings, integers, floats, Booleans and tuples are immutable.
+- Use type conversion when working with different data types.
+- Python uses indentation to organise code blocks.
