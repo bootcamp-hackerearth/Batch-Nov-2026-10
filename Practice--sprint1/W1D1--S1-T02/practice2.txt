@@ -1,0 +1,76 @@
+# Create Some more files and Stage them and commit them using git with the files which is already staged & commited
+
+Mydevice ~ $mkdir newfolder
+Mydevice ~ $cd newfolder
+
+Mydevice ~/newfolder $pwd
+/c/Users/kasir/newfolder
+
+Mydevice ~/newfolder $git init
+Initialized empty Git repository in C:/Users/kasir/newfolder/.git/
+
+Mydevice ~/newfolder $touch newfile1
+Mydevice ~/newfolder $echo "Assignment" > newfile1
+
+Mydevice ~/newfolder $ls
+newfile1
+
+Mydevice ~/newfolder $cat newfile1
+Asignent01
+
+Mydevice ~/newfolder $git add newfile1
+warning: in the working copy of 'newfile1', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git status
+On branch master
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+        new file:   newfile1
+
+
+Mydevice ~/newfolder $git commit -m "Assignment1"
+[master (root-commit) be1820a] Assignment1
+ 1 file changed, 4 insertions(+)
+ create mode 100644 newfile1
+
+Mydevice ~/newfolder $echo "UST" > newfile2
+Mydevice ~/newfolder $ls
+newfile1  newfile2
+
+Mydevice ~/newfolder $git add .
+warning: in the working copy of 'newfile2', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git commit -m "More Files"
+[master 5a62613] More Files
+ 1 file changed, 1 insertion(+)
+ create mode 100644 newfile2
+
+Mydevice ~/newfolder $echo "Created a new File though" > newfile3
+
+Mydevice ~/newfolder $ls
+newfile1  newfile2  newfile3
+
+Mydevice ~/newfolder $git status
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   newfile2
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        newfile3
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+Mydevice ~/newfolder $git add .
+warning: in the working copy of 'newfile2', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'newfile3', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git commit -m "Assignment02 Completed"
+[master ebe8ed2] Assignment02 Completed
+ 2 files changed, 5 insertions(+)
+ create mode 100644 newfile3

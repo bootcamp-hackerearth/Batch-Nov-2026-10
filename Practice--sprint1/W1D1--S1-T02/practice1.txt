@@ -1,0 +1,52 @@
+# Creating Some files and Stage them and commit them using git
+
+Mydevice ~ $pwd
+/c/Users/kasir
+
+Mydevice ~ $mkdir newfolder
+Mydevice ~ $cd newfolder
+
+Mydevice ~/newfolder $pwd
+/c/Users/kasir/newfolder
+
+Mydevice ~/newfolder $git init
+Initialized empty Git repository in C:/Users/kasir/newfolder/.git/
+
+Mydevice ~/newfolder $touch newfile1
+Mydevice ~/newfolder $echo "Assignment01" > newfile1
+
+Mydevice ~/newfolder $ls
+newfile1
+
+Mydevice ~/newfolder $cat newfile1
+Asignent01
+
+Mydevice ~/newfolder $git add newfile1
+warning: in the working copy of 'newfile1', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git status
+On branch master
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+        new file:   newfile1
+
+
+Mydevice ~/newfolder $git commit -m "Assignment1"
+[master (root-commit) be1820a] Assignment1
+ 1 file changed, 4 insertions(+)
+ create mode 100644 newfile1
+
+Mydevice ~/newfolder $echo "UST" > newfile2
+Mydevice ~/newfolder $ls
+newfile1  newfile2
+
+Mydevice ~/newfolder $git add .
+warning: in the working copy of 'newfile2', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git commit -m "More Files"
+[master 5a62613] More Files
+ 1 file changed, 1 insertion(+)
+ create mode 100644 newfile2

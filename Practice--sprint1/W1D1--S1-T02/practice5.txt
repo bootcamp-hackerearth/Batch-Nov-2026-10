@@ -1,0 +1,100 @@
+# Branching & Solving Merge Conflicts(PR)
+
+Mydevice ~/newfolder $git branch
+* master
+
+Mydevice ~/newfolder $git branch newbranch
+
+Mydevice ~/newfolder $git branch
+* master
+  newbranch
+
+Mydevice ~/newfolder $git checkout newbranch
+Switched to branch 'newbranch'
+
+Mydevice ~/newfolder $git branch
+  master
+* newbranch
+
+Mydevice ~/newfolder $git add newbranchfile
+warning: in the working copy of 'newbranchfile', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git commit -m "Comitting a new branchfile on new branch"
+[newbranch 5a94bb0] Comitting a new branchfile on new branch
+ 1 file changed, 1 insertion(+)
+ create mode 100644 newbranchfile
+
+Mydevice ~/newfolder $git status
+On branch newbranch
+nothing to commit, working tree clean
+
+Mydevice ~/newfolder $git checkout master
+Switched to branch 'master'
+
+Mydevice ~/newfolder $git merge newbranch
+Updating 1c522e2..5a94bb0
+Fast-forward
+ newbranchfile | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 newbranchfile
+
+Mydevice ~/newfolder $ls
+newbranchfile  newfile1  newfile2
+
+Mydevice ~/newfolder $cat newbranchfile
+New File Created to Merge
+
+Mydevice ~/newfolder $echo "Content1" > conflictfile
+
+Mydevice ~/newfolder $git add conflictfile
+warning: in the working copy of 'conflictfile', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git commit -m "New file created on Master says Content1"
+[master 7067468] New file created on Master says Content1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 conflictfile
+
+Mydevice ~/newfolder $git checkout newbranch
+Switched to branch 'newbranch'
+
+Mydevice ~/newfolder $ls
+newbranchfile  newfile1  newfile2
+
+Mydevice ~/newfolder $echo "Content2" > conflictfile
+
+Mydevice ~/newfolder $git add .
+warning: in the working copy of 'conflictfile', LF will be replaced by CRLF the next time Git touches it
+
+Mydevice ~/newfolder $git commit -m "Created a file on New branch says Content2"
+[newbranch 7efe7f2] Created a file on New branch says Content2
+ 1 file changed, 1 insertion(+)
+ create mode 100644 conflictfile
+
+Mydevice ~/newfolder $git branch
+  master
+* newbranch
+
+Mydevice ~/newfolder $git checkout master
+Switched to branch 'master'
+
+Mydevice ~/newfolder $git merge newbranch
+Auto-merging conflictfile
+CONFLICT (add/add): Merge conflict in conflictfile
+Automatic merge failed; fix conflicts and then commit the result.
+
+Mydevice ~/newfolder $nano conflictfile
+
+Mydevice ~/newfolder $git status
+On branch master
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+        both added:      conflictfile
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+Mydevice ~/newfolder $git commit -m "ConflictResolved"
+[master d2bfdf0] ConflictResolved

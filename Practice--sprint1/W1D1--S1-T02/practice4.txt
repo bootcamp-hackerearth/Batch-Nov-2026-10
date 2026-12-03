@@ -1,0 +1,59 @@
+# Logging the Commits
+
+Mydevice ~/newfolder $git log
+commit 1c522e2bfb12f333a6281f7b491ba7718fa93ca9 (HEAD -> master)
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 17:34:40 2026 +0530
+
+    newfile 3 deleted
+
+commit ebe8ed2b93c6d987ae0efe79f343e715fd8s9ac2
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 17:25:02 2026 +0530
+
+    Assignment02 Completed
+
+commit 5a62613853e64e500f2e7b4cbce91495509fcd5
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 17:08:24 2026 +0530
+
+    More Files
+
+commit be1820ae68b7504138970d84eec5196c4c26c923
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 16:55:37 2026 +0530
+
+    Assignment1
+
+Mydevice ~/newfolder $git log --oneline -graph
+fatal: unrecognized argument: -graph
+Mydevice ~/newfolder $git log --oneline --graph
+* 1c5220a (HEAD -> master) newfile 3 deleted
+* ebe81c2 Assignment02 Completed
+* 5ae1813 More Files
+* be18b4a Assignment1
+
+Mydevice ~/newfolder $git log --author="Kasi001"
+commit 1c522e2bfb12f333a6281f7b491ba7718fa9a6da2 (HEAD -> master)
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 17:34:40 2026 +0530
+
+    newfile 3 deleted
+
+commit ebe8ed2b93c6d987ae0efe79f343e71da3a02cbc
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 17:25:02 2026 +0530
+
+    Assignment02 Completed
+
+commit 5a62613853e64e500f2b0c02cbce9149550196c4
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 17:08:24 2026 +0530
+
+    More Files
+
+commit be1820ae6530504133413d84eec5196c4c26c923
+Author: Kasi001 <username@email.com>
+Date:   Thu Nov 12 16:55:37 2026 +0530
+
+    Assignment1
