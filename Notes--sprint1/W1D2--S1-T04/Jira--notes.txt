@@ -1,0 +1,256 @@
+# Jira, Agile and Scrum notes
+
+Agile Agile is a way of developing software by breaking the work into
+small parts and delivering them step by step.
+
+Instead of building the whole product and releasing it at the end, the
+team builds a small part, gets feedback and improves it.
+
+Agile is not a tool. It’s an approach to working and managing software
+development.
+
+Scrum Scrum is an Agile framework where a team works in fixed periods
+called Sprints.
+
+A Sprint usually lasts 1 to 4 weeks. Many teams follow 2-week Sprints.
+
+The team selects some work, completes it during the Sprint and reviews
+the result.
+
+Scrum roles
+
+Product Owner Responsible for maximising the value of the product.
+Maintains and prioritises the Product Backlog. Understands customer and
+stakeholder requirements. Clarifies what needs to be built and why.
+
+Scrum Master Helps the team understand and follow Scrum. Helps remove
+blockers that affect the team’s progress. Facilitates Scrum events and
+encourages improvement. Not simply a manager who assigns tasks.
+
+Developers People who build the product. Can include developers,
+testers, designers and other required skills. Plan and manage their work
+during the Sprint. Responsible for creating a usable Increment.
+
+Scrum events
+
+Sprint A fixed period during which the team works towards a Sprint Goal.
+
+Sprint Planning Meeting held at the beginning of a Sprint. The team
+discusses what can be completed and how the work will be done. The team
+selects work from the Product Backlog.
+
+Daily Scrum A short daily meeting, usually 15 minutes. Developers check
+progress towards the Sprint Goal and plan their work for the day.
+Blockers are discussed and followed up.
+
+Sprint Review Meeting held near the end of the Sprint. The team shows or
+discusses the completed work with stakeholders. Feedback is collected
+and the Product Backlog may be updated.
+
+Sprint Retrospective Meeting where the team discusses how the Sprint
+went. What went well, what did not go well and what can be improved in
+the next Sprint.
+
+Scrum artefacts
+
+Product Backlog A list of all the work that may be needed in the
+product. Can contain new features, improvements, bugs and technical
+work. The Product Owner is accountable for managing and prioritising it.
+
+Sprint Backlog The work selected for the current Sprint, along with the
+Sprint Goal and the plan to complete it. The Developers update it as
+they work.
+
+Increment The usable product result created during a Sprint, along with
+previously completed work. It must meet the Definition of Done.
+
+Sprint Goal The main objective the team wants to achieve during the
+Sprint.
+
+Common Agile and Scrum terms
+
+Epic A large piece of work that is usually divided into smaller user
+stories or tasks.
+
+User Story A requirement written from the user’s point of view.
+
+Common format: As a [user], I want [feature], so that [benefit].
+
+Example: As a user, I want to reset my password so that I can access my
+account if I forget it.
+
+Task A piece of work that needs to be completed.
+
+Sub-task A smaller part of a task or story. Used to split work into
+manageable pieces.
+
+Bug An error or defect where the application does not work as expected.
+
+Acceptance Criteria Conditions that must be satisfied for a user story
+to be accepted.
+
+Example: - User can enter email and password. - Valid details allow
+login. - Invalid details show an error message.
+
+Story Points A relative estimate of the effort, complexity and
+uncertainty involved in completing an item. Not the same as hours.
+
+Velocity The amount of work a team completes during a Sprint, often
+measured using story points. Used as a planning reference, not to
+compare individual employees.
+
+Definition of Done The agreed conditions that work must satisfy before
+it is considered complete. May include coding, testing, code review and
+documentation.
+
+Definition of Ready A checklist some teams use to check whether a story
+is clear enough to start. Not a mandatory Scrum artefact.
+
+Backlog Refinement The team discusses upcoming backlog items, clarifies
+requirements, splits large items and estimates the work. It is an
+ongoing activity, not a formal Scrum event.
+
+Impediment / Blocker Something that prevents or delays the team from
+progressing. Example: waiting for access to a server or test
+environment.
+
+Burndown Chart A chart that shows how much estimated work is remaining
+during a Sprint.
+
+Jira Jira is a work management and issue-tracking tool developed by
+Atlassian. Teams use it to create, assign, organise and track work.
+
+Agile is an approach. Scrum is a framework. Jira is a tool used to
+manage and track the work.
+
+Jira terms
+
+Project A place in Jira where related work is organised. Example: a
+project for a website or application.
+
+Issue A record of work in Jira. Stories, tasks, bugs and epics are
+examples of issues.
+
+Issue Key A unique ID given to an issue. Example: APP-101.
+
+Summary A short title that explains what the issue is about.
+
+Description Detailed information about the requirement, task or bug.
+
+Assignee The person responsible for working on the issue.
+
+Reporter The person who created or reported the issue.
+
+Priority Shows how important or urgent the issue is.
+
+Status Shows the current stage of the issue. Example: To Do, In
+Progress, In Review, Done.
+
+Workflow The steps or statuses an issue moves through. The workflow can
+be different for each Jira project.
+
+Board A visual view of issues arranged in columns. Used to see the
+progress of work.
+
+Backlog The list of work that is waiting to be prioritised or selected
+for a Sprint.
+
+Sprint A fixed period of work created in a Scrum board.
+
+Label A tag added to an issue to categorise it. Example: backend,
+frontend, documentation.
+
+Component Used to group issues based on a part of the application.
+Example: Login, Payment, Reports.
+
+Comment Used to add updates, questions or explanations to an issue.
+
+Attachment A file added to an issue. Example: screenshot, document or
+log file.
+
+How to work with Jira
+
+1.  Open the assigned Jira issue.
+2.  Read the summary and description.
+3.  Understand what needs to be done.
+4.  Check the acceptance criteria.
+5.  Check comments and attachments for additional information.
+6.  If something is unclear, ask the Product Owner or team member before
+    starting.
+7.  Move the issue to In Progress when you start working, based on the
+    team’s workflow.
+8.  Do the actual development or testing work.
+9.  Update the issue when there is meaningful progress.
+10. If blocked, inform the team and mention the blocker in the issue.
+11. Test the work and complete the required code review.
+12. Move the issue to the next status according to the team’s workflow.
+13. Mark it Done only after the required conditions are satisfied.
+
+How work happens in a Sprint
+
+1.  Product Owner adds and prioritises work in the Product Backlog.
+2.  Team discusses and clarifies the upcoming stories.
+3.  During Sprint Planning, the team selects the work for the Sprint.
+4.  The team agrees on a Sprint Goal.
+5.  Developers start working on the selected issues.
+6.  Jira issues are updated as work progresses.
+7.  Daily Scrum is held to check progress and discuss blockers.
+8.  Developers complete coding, testing and review.
+9.  Completed work is checked against the Definition of Done.
+10. Sprint Review is held to inspect the result and collect feedback.
+11. Sprint Retrospective is held to discuss what can be improved.
+12. The next Sprint is planned.
+
+Example of a Jira user story
+
+Story: As a registered user, I want to log in using my email and
+password so that I can access my account.
+
+Acceptance Criteria: - User should be able to enter email and
+password. - User should be able to log in with valid details. - An error
+message should be shown for invalid details. - Required fields should be
+validated.
+
+Possible tasks: - Create the login page. - Add email and password
+fields. - Connect the login API. - Add input validation. - Show success
+and error messages. - Test the login functionality.
+
+A team may create an Epic called User Authentication and keep the Login
+story and related tasks under it.
+
+Daily work
+
+Before starting: - Check the Sprint board. - Check the issues assigned
+to me. - Read the issue details and acceptance criteria. - Check whether
+any other task or person is blocking my work.
+
+During Daily Scrum: - What did I complete? - What am I going to work on
+next? - Is anything blocking my progress?
+
+While working: - Keep Jira status updated. - Ask questions if
+requirements are unclear. - Inform the team if there is a blocker. -
+Follow the team’s Git branch and pull request process. - Do not mark
+work as Done before testing and required review.
+
+Example Jira update: “Completed the login page UI and added basic field
+validation. API integration is pending. I will continue with the API
+integration next.”
+
+Important points
+
+-   Agile does not mean working without planning. The team plans
+    regularly and adjusts when needed.
+-   Scrum Sprints have a fixed duration.
+-   Product Owner prioritises the Product Backlog.
+-   Scrum Master helps the team follow Scrum and improve.
+-   Developers decide how to complete the Sprint work.
+-   Product Backlog contains possible product work.
+-   Sprint Backlog contains the Sprint Goal, selected work and the plan.
+-   Acceptance Criteria are specific to a story or requirement.
+-   Definition of Done is the shared quality standard for completed
+    work.
+-   Jira issue status depends on the project’s workflow.
+-   Moving a Jira issue to Done does not automatically mean the work is
+    properly completed. Follow the team’s Definition of Done.
+-   Every company may use different Jira fields, board columns and
+    workflows. Follow the process used by your team.
