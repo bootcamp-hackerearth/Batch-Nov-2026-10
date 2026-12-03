@@ -39,7 +39,7 @@ W2D2
 Wrote a Python class to model MergeAudit model and match scoring function
 
 W2D3
-Implemented the Golden Profile Recalculation (F-05) algorithm as a pure function, and build F-01 to load customer records from three sources (point-of-sale, e-commerce, and loyalty).
+Implemented the Golden Profile Recalculation (F-05) algorithm as a pure function, and built F-01 to load customer records from three sources (point-of-sale, e-commerce, and loyalty).
 Check: Loyality mobile number is taken as plain number but in BRD it is given as mobile hash
 
 W2D4
@@ -52,7 +52,10 @@ W3D1
 Implemented F-05 (Golden Profile) to pick the best verified mobile/email/name and dates, and F-06 (Consent) to track marketing/analytics consent flags per customer.
 
 W3D2
-Implement F-07 (Segment Builder) to filter golden profiles based on rules (e.g., spend >= 10,000, category = 'Apparel', and email consent = true).
+Implemented F-07 (Segment Builder) to filter golden profiles based on rules (e.g., spend >= 10,000, category = 'Apparel', and email consent = true).
 
 W3D3
-Implement F-08 (Segment Refresh & Export) scheduled at 03:00 IST, and enforce rules R-01 (E.164 phone format), R-02 (no name-only matching), and R-03 (auto-merge at ≥ 0.90 score; review between 0.70–0.89).
+Implemented F-08 (Segment Refresh & Export) scheduled at 03:00 IST, and enforce rules R-01 (E.164 phone format), R-02 (no name-only matching), and R-03 (auto-merge at ≥ 0.90 score; review between 0.70–0.89).
+
+W3D4
+Enforced compliance rules R-04 (remove withdrawn consent within 24h), R-05 (block sensitive attributes), R-06 (export only golden_id and channel), and R-07 (exclude customers under 18 from marketing).

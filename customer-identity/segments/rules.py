@@ -1,11 +1,11 @@
 import operator
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
 
-from consent.consent import current_consent
+from consent.consent import current_consent, is_old_enough
 from models import CONSENT_PURPOSES, Consent, GoldenProfile, Segment
 
 NUMERIC_FIELDS = {"total_spend_12m", "visits_12m"}
@@ -18,6 +18,14 @@ OPERATORS = {
     "<": operator.lt, "=": operator.eq, "!=": operator.ne,
 }
 
+# R-05: sensitive attributes that must never be used in segment rules
+SENSITIVE_FIELDS = {"health", "religion", "precise_location", "location",
+                    "date_of_birth", "dob", "birth_date"}
+
+
+class SensitiveAttributeError(ValueError):
+    """R-05: a rule tried to use a sensitive attribute."""
+
 
 def validate_rule(rule_json: Dict[str, Any]) -> None:
     if (not isinstance(rule_json, dict)
@@ -29,6 +37,10 @@ def validate_rule(rule_json: Dict[str, Any]) -> None:
         if not isinstance(cond, dict) or not {"field", "op", "value"} <= set(cond):
             raise ValueError("each condition needs field, op and value")
         field, op, value = cond["field"], cond["op"], cond["value"]
+
+        if str(field).lower() in SENSITIVE_FIELDS:
+            raise SensitiveAttributeError(
+                f"sensitive attribute '{field}' cannot be used in segment rules (R-05)")
 
         if field.startswith("consent."):
             purpose = field[len("consent."):]
@@ -86,11 +98,14 @@ def build_segment(
     profiles: List[GoldenProfile],
     consent_history: List[Consent],
     now: datetime,
+    birth_dates: Optional[Dict[UUID, date]] = None,
 ) -> SegmentPreview:
     validate_rule(rule_json)
 
     members = []
     for profile in profiles:
+        if not is_old_enough(profile.golden_id, birth_dates or {}, now.date()):
+            continue                                   # R-07
         flags = current_consent(consent_history, profile.golden_id)
         if evaluate_rule(rule_json, profile, flags):
             members.append(profile)

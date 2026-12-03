@@ -9,6 +9,17 @@ from models import Consent
 CHANNELS = {"email", "sms", "whatsapp"}
 EXPORT_COLUMNS = ["golden_id", "channel"]        # R-06: nothing else is exported
 
+
+class ExportColumnError(ValueError):
+    """R-06: an export row had a column that is not allowed."""
+
+
+def check_export_columns(rows: List[Dict[str, str]]) -> None:
+    for row in rows:
+        if list(row) != EXPORT_COLUMNS:
+            raise ExportColumnError(f"export rows may only contain {EXPORT_COLUMNS} (R-06)")
+
+
 @dataclass
 class ExportResult:
     export_id: UUID
@@ -30,12 +41,13 @@ def export_segment(
     if not allowed:
         raise ValueError("channel consent filter removes everyone")      # API: 422
     rows = [{"golden_id": str(gid), "channel": channel} for gid in allowed]
+    check_export_columns(rows)
     return ExportResult(uuid4(), channel, rows)
 
 
 def write_export_csv(result: ExportResult, path: str) -> None:
+    check_export_columns(result.rows)
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=EXPORT_COLUMNS)
         writer.writeheader()
         writer.writerows(result.rows)
-
