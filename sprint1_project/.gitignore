@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.env
+data/store.json
+*.csv
+.pytest_cache/
