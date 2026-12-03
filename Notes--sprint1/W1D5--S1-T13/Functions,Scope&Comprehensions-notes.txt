@@ -1,0 +1,444 @@
+Function
+A function is a block of code that performs a particular task.
+We use functions to avoid writing the same code again and again.
+
+A function runs only when we call it.
+
+
+Defining a Function
+Creating a function is called defining a function.
+
+We use the def keyword to define a function.
+
+Example:
+
+def greet():
+    print("Hello")
+
+
+Calling a Function
+Calling means asking Python to execute the function.
+
+Example:
+
+def greet():
+    print("Hello")
+
+greet()
+
+Here, greet() is used to call the function.
+
+
+Parameter
+A parameter is a variable mentioned inside the function definition.
+
+It receives a value when the function is called.
+
+Example:
+
+def greet(name):
+    print("Hello", name)
+
+Here, name is a parameter.
+
+
+Argument
+An argument is the actual value passed to a function when calling it.
+
+Example:
+
+greet("Arjun")
+
+Here, "Arjun" is the argument passed to the function.
+
+
+Multiple Parameters
+A function can accept more than one parameter.
+
+Example:
+
+def add(a, b):
+    print(a + b)
+
+add(10, 20)
+
+Here, a and b are parameters.
+10 and 20 are arguments.
+
+
+Return
+return sends a result back from a function.
+
+We use return when we want to use the result somewhere else.
+
+Example:
+
+def add(a, b):
+    return a + b
+
+result = add(10, 20)
+print(result)
+
+The function calculates the sum and returns it.
+The returned value is stored in result.
+
+
+Print vs Return
+print() displays something on the screen.
+
+return sends a value back to the place where the function was called.
+
+We can store and reuse a returned value.
+
+Example:
+
+def add(a, b):
+    print(a + b)
+
+def multiply(a, b):
+    return a * b
+
+
+Default Parameter
+A default parameter already has a value in the function definition.
+
+If we don't pass an argument, Python uses the default value.
+
+Example:
+
+def greet(name="Guest"):
+    print("Hello", name)
+
+greet()
+greet("Arjuna")
+
+The first call uses Guest.
+The second call uses Arjuna.
+
+
+Positional Arguments
+Arguments are assigned based on their position.
+
+Example:
+
+def introduce(name, age):
+    print(name, age)
+
+introduce("Arun", 22)
+
+"Arun" goes to name.
+22 goes to age.
+
+
+Keyword Arguments
+We can pass arguments using parameter names.
+
+Example:
+
+def introduce(name, age):
+    print(name, age)
+
+introduce(age=22, name="Arun")
+
+Here, we mention the parameter names while passing values.
+So, the order does not matter.
+
+
+Local Variable
+A local variable is a variable created inside a function.
+It can normally be accessed only inside that function.
+
+Example:
+
+def show():
+    message = "Hello"
+    print(message)
+
+show()
+
+Here, message is a local variable.
+Trying to access it outside the function will cause a NameError:
+
+
+Global Variable
+A global variable is created outside all functions.
+It can be accessed from different parts of the program.
+
+Example:
+
+name = "Arun"
+
+def show():
+    print(name)
+
+show()
+
+Here, name is a global variable.
+
+
+Scope
+Scope means the area of a program where a variable can be accessed.
+
+Python mainly deals with local, enclosing, global and built-in scopes.
+
+
+Local Scope
+A variable created inside a function belongs to its local scope.
+
+Example:
+
+def show():
+    number = 10
+    print(number)
+
+show()
+
+number is available inside show().
+We cannot directly access it outside the function.
+
+
+Global Scope
+A variable created outside functions belongs to the global scope.
+
+Example:
+
+number = 10
+
+def show():
+    print(number)
+
+show()
+
+The function can access the global variable.
+
+
+global Keyword
+The global keyword allows us to modify a global variable inside a function.
+
+Example:
+
+count = 0
+
+def increase():
+    global count
+    count = count + 1
+
+increase()
+print(count)
+
+Here, global count tells Python that we want to modify the global variable.
+
+
+Enclosing Scope
+Enclosing scope means the scope of an outer function when another function is defined inside it.
+
+Example:
+
+def outer():
+    message = "Hello"
+
+    def inner():
+        print(message)
+
+    inner()
+
+outer()
+
+Here, message belongs to the outer function.
+The inner function can access it.
+
+
+nonlocal Keyword
+The nonlocal keyword allows an inner function to modify a variable belonging to its enclosing function.
+
+Example:
+
+def outer():
+    count = 0
+
+    def inner():
+        nonlocal count
+        count = count + 1
+
+    inner()
+    print(count)
+
+outer()
+
+Here, nonlocal count allows inner() to modify the count variable of outer().
+
+
+LEGB Rule
+LEGB is the order Python follows when searching for a variable.
+
+L - Local
+E - Enclosing
+G - Global
+B - Built-in
+
+Local means the current function.
+Enclosing means the outer function.
+Global means the main program level.
+Built-in means names already provided by Python, like print() and len().
+
+Python checks these scopes in this order.
+
+
+Nested Function
+A function defined inside another function is called a nested function.
+
+Example:
+
+def outer():
+    print("Outer function")
+
+    def inner():
+        print("Inner function")
+
+    inner()
+
+outer()
+
+Here, inner() is defined inside outer().
+
+
+Lambda Function
+A lambda function is a small anonymous function written in a single expression.
+
+Example:
+square = lambda number: number * number
+print(square(5))
+
+Output:
+25
+
+The same function using def:
+def square(number):
+    return number * number
+
+Lambda is useful for short operations.
+
+
+Comprehension
+A comprehension is a shorter way to create a new collection using an existing iterable.
+
+We commonly use comprehensions with lists, sets and dictionaries.
+
+
+List Comprehension
+List comprehension is a shorter way to create a new list.
+
+Example:
+numbers = [1, 2, 3, 4, 5]
+squares = [number * number for number in numbers]
+print(squares)
+
+Output:
+[1, 4, 9, 16, 25]
+
+Here, Python takes each number, calculates its square and adds it to a new list.
+
+
+Normal Loop vs List Comprehension
+
+Using a normal loop:
+numbers = [1, 2, 3, 4, 5]
+squares = []
+
+for number in numbers:
+    squares.append(number * number)
+
+Using list comprehension:
+numbers = [1, 2, 3, 4, 5]
+squares = [number * number for number in numbers]
+
+Both produce the same result.
+
+
+List Comprehension with Condition
+We can add a condition to select only particular values.
+
+Example:
+numbers = [1, 2, 3, 4, 5, 6]
+even_numbers = [number for number in numbers if number % 2 == 0]
+print(even_numbers)
+
+Output:
+[2, 4, 6]
+
+Only even numbers are added to the new list.
+
+
+Set Comprehension
+Set comprehension is used to create a set in a shorter way.
+
+Example:
+numbers = [1, 2, 2, 3, 3, 4]
+unique_numbers = {number for number in numbers}
+print(unique_numbers)
+
+A set stores only unique values.
+So, duplicate values are removed.
+
+
+Dictionary Comprehension
+Dictionary comprehension is a shorter way to create a dictionary.
+
+Example:
+numbers = [1, 2, 3, 4]
+squares = {number: number * number for number in numbers}
+print(squares)
+
+Output:
+{1: 1, 2: 4, 3: 9, 4: 16}
+
+Here, number becomes the key.
+number * number becomes the value.
+
+
+Comprehension with Condition
+We can combine an expression and a condition.
+
+Example:
+
+numbers = [1, 2, 3, 4, 5, 6]
+even_squares = [number * number for number in numbers if number % 2 == 0]
+print(even_squares)
+
+Output:
+[4, 16, 36]
+
+Python checks each number.
+If it is even, Python calculates its square and adds it to the list.
+
+
+Nested Comprehension
+A comprehension can contain more than one loop.
+
+Example:
+pairs = [(x, y) for x in [1, 2] for y in [3, 4]]
+print(pairs)
+
+Output:
+[(1, 3), (1, 4), (2, 3), (2, 4)]
+
+For every value of x, Python goes through all the values of y.
+
+
+Important Things to Remember
+- A function is a reusable block of code.
+- def is used to define a function.
+- Calling a function executes its code.
+- Parameters are variables in the function definition.
+- Arguments are values passed during a function call.
+- return sends a value back from a function.
+- print() displays a value, while return gives a value back.
+- A local variable belongs to the function where it is created.
+- A global variable is created outside functions.
+- Scope determines where a variable can be accessed.
+- LEGB is the order Python follows when searching for variables.
+- Lambda is used to create small anonymous functions.
+- List comprehension creates a new list.
+- Set comprehension creates a new set.
+- Dictionary comprehension creates a new dictionary.
+- Comprehensions can also include conditions and nested loops.
