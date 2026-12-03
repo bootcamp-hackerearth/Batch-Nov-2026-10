@@ -7,6 +7,10 @@ from uuid import UUID
 
 SOURCE_SYSTEMS = {"pos", "ecom", "loyalty"}
 MATCH_RULES = {"email", "mobile", "probabilistic", "manual"}
+CONSENT_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
+CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
+REVIEW_STATUSES = {"open", "merged", "kept_separate", "auto_closed"}
+
 
 
 
@@ -86,9 +90,6 @@ class GoldenProfile:
             raise ValueError("Mobile must be in E.164 format (starts with + )")
 
 
-
-CONSENT_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"}
-CONSENT_SOURCES = {"store", "web", "app", "call_centre"}
 
 
 @dataclass

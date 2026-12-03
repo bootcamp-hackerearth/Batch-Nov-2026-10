@@ -23,7 +23,7 @@ def merge_records(
     performed_by: str = "system",
     golden_id: Optional[UUID] = None,
 ) -> MergeResult:
-    """Merge 2 or more source records into one new golden profile."""
+    # """Merge 2 or more source records into one new golden profile."""
     if len(records) < 2:
         raise ValueError("need at least two records to merge")
     if len({r.key for r in records}) != len(records):
