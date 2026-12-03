@@ -1,0 +1,14 @@
+{
+  "pos": [
+    {"id": "P1", "name": "Priya Sharma", "mobile": "98765 43210", "email": "priya.s@gmail.com", "postcode": "641001", "spend": 5200, "visits": 6, "category": "Apparel", "age": 29, "store": "Coimbatore"},
+    {"id": "P2", "name": "Rahul Kumar", "mobile": "9000011111", "email": "rahul@mail.com", "postcode": "600001", "spend": 12000, "visits": 8, "category": "Electronics", "age": 41},
+    {"id": "P3", "name": "Anita Rao", "mobile": "8888822222", "email": "anita@mail.com", "postcode": "560001", "spend": 15000, "visits": 9, "category": "Apparel", "age": 16}
+  ],
+  "ecommerce": [
+    {"account_id": "E1", "name": "PRIYA  Sharma", "phone": "+919876543210", "email": "priya.s@gmail.com", "email_verified": true, "postcode": "641001", "spend": 7000, "visits": 4, "category": "Apparel", "age": 29},
+    {"account_id": "E2", "name": "Rahul Kumar", "phone": "", "email": "rahul.k@mail.com", "email_verified": false, "postcode": "600001", "spend": 3000, "visits": 2, "category": "Electronics", "age": 41}
+  ],
+  "loyalty": [
+    {"member_id": "M100", "name": "Priya Sharma", "mobile": "9876543210", "postcode": "641001", "visits": 3}
+  ]
+}
