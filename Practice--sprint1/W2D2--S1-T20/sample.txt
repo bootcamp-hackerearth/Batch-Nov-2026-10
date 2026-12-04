@@ -1,0 +1,6 @@
+Python is a popular programming language.
+Python is easy to learn.
+Programming with Python is interesting.
+Python provides many useful collections.
+Collections help developers organize data.
+Python makes programming easier.
