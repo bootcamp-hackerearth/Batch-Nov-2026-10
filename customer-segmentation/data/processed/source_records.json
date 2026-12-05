@@ -1,0 +1,110 @@
+[
+    {
+        "source_system": "POS",
+        "source_id": "POS001",
+        "name": "Arun Kumar",
+        "name_normalized": "arun kumar",
+        "email": "arun@example.com",
+        "mobile": "+919876543210",
+        "mobile_hash": "",
+        "store": "Chennai Central",
+        "account_id": "",
+        "member_id": ""
+    },
+    {
+        "source_system": "POS",
+        "source_id": "POS002",
+        "name": "Priya Sharma",
+        "name_normalized": "priya sharma",
+        "email": "priya@example.com",
+        "mobile": "+919876543211",
+        "mobile_hash": "",
+        "store": "Coimbatore North",
+        "account_id": "",
+        "member_id": ""
+    },
+    {
+        "source_system": "POS",
+        "source_id": "POS003",
+        "name": "Ravi Kumar",
+        "name_normalized": "ravi kumar",
+        "email": "ravi@example.com",
+        "mobile": "+919876543212",
+        "mobile_hash": "",
+        "store": "Madurai Central",
+        "account_id": "",
+        "member_id": ""
+    },
+    {
+        "source_system": "ECOMMERCE",
+        "source_id": "ECOM001",
+        "name": "Arun K",
+        "name_normalized": "arun k",
+        "email": "arun@example.com",
+        "mobile": "+919876543210",
+        "mobile_hash": "",
+        "store": "",
+        "account_id": "ACC1001",
+        "member_id": ""
+    },
+    {
+        "source_system": "ECOMMERCE",
+        "source_id": "ECOM002",
+        "name": "Priya Sharma",
+        "name_normalized": "priya sharma",
+        "email": "priya@example.com",
+        "mobile": "+919876543211",
+        "mobile_hash": "",
+        "store": "",
+        "account_id": "ACC1002",
+        "member_id": ""
+    },
+    {
+        "source_system": "ECOMMERCE",
+        "source_id": "ECOM003",
+        "name": "Meena Devi",
+        "name_normalized": "meena devi",
+        "email": "meena@example.com",
+        "mobile": "+919876543213",
+        "mobile_hash": "",
+        "store": "",
+        "account_id": "ACC1003",
+        "member_id": ""
+    },
+    {
+        "source_system": "LOYALTY",
+        "source_id": "LOY001",
+        "name": "Arun Kumar",
+        "name_normalized": "arun kumar",
+        "email": "",
+        "mobile": "",
+        "mobile_hash": "",
+        "store": "hash_abc123",
+        "account_id": "",
+        "member_id": ""
+    },
+    {
+        "source_system": "LOYALTY",
+        "source_id": "LOY002",
+        "name": "Ravi Kumar",
+        "name_normalized": "ravi kumar",
+        "email": "",
+        "mobile": "",
+        "mobile_hash": "",
+        "store": "hash_def456",
+        "account_id": "",
+        "member_id": ""
+    },
+    {
+        "source_system": "LOYALTY",
+        "source_id": "LOY003",
+        "name": "Meena Devi",
+        "name_normalized": "meena devi",
+        "email": "",
+        "mobile": "",
+        "mobile_hash": "",
+        "store": "hash_ghi789",
+        "account_id": "",
+        "member_id": ""
+    }
+]

@@ -1,0 +1,4 @@
+source_id,name,email,mobile,mobile_hash,store,account_id,member_id
+POS001,Arun Kumar,ARUN@example.com,098765 43210,,Chennai Central,,
+POS002,Priya Sharma,priya@example.com,9876543211,,Coimbatore North,,
+POS003,Ravi Kumar,ravi@example.com,9876543212,,Madurai Central,,

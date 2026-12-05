@@ -1,0 +1,4 @@
+source_id,name,email,mobile,mobile_hash,store,account_id,member_id
+LOY001,Arun Kumar,,,,hash_abc123,,,MEM5001
+LOY002,Ravi Kumar,,,,hash_def456,,,MEM5002
+LOY003,Meena Devi,,,,hash_ghi789,,,MEM5003
