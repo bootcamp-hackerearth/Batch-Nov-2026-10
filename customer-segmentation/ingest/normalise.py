@@ -42,6 +42,15 @@ def normalise_record(record: dict, source_system: str) -> dict:
     if not source_id:
         raise ValueError("Missing source_id")
 
+    address = record.get("address", "").strip()
+    postcode = record.get("postcode", "").strip()
+    purchase_pattern = record.get("purchase_pattern", "").strip()
+
+    email_verified = (
+    record.get("email_verified", "").strip().lower()
+    in {"true", "1", "yes"}
+    )
+
     name = normalise_name(record.get("name", ""))
     email = normalise_email(record.get("email", ""))
     mobile = normalise_mobile(record.get("mobile", ""))
@@ -57,5 +66,11 @@ def normalise_record(record: dict, source_system: str) -> dict:
         "mobile_hash": record.get("mobile_hash", "").strip(),
         "store": record.get("store", "").strip(),
         "account_id": record.get("account_id", "").strip(),
-        "member_id": record.get("member_id", "").strip()
+        "member_id": record.get("member_id", "").strip(),
+        # "address": address,
+        # "postcode": postcode,
+        # "purchase_pattern": purchase_pattern
+        "address": " ".join(record.get("address", "").strip().lower().split()),
+        "postcode": record.get("postcode", "").strip(),
+        "purchase_pattern": record.get("purchase_pattern", "").strip().lower(),
     }

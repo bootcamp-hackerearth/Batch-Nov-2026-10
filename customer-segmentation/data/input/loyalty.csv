@@ -1,4 +1,4 @@
-source_id,name,email,mobile,mobile_hash,store,account_id,member_id
-LOY001,Arun Kumar,,,,hash_abc123,,,MEM5001
-LOY002,Ravi Kumar,,,,hash_def456,,,MEM5002
-LOY003,Meena Devi,,,,hash_ghi789,,,MEM5003
+source_id,name,email,mobile,mobile_hash,store,account_id,member_id,email_verified,address,postcode,purchase_pattern
+LOY001,Arun Kumar,,,,hash_abc123,,,false,5 Marina Road Chennai,600001,grocery
+LOY002,Ravi Kumer,,,,hash_def456,,,false,8 K K Nagar Madurai,625020,grocery electronics
+LOY003,Meena Devi,,,,hash_ghi789,,,false,9 Lake View Road,641001,books

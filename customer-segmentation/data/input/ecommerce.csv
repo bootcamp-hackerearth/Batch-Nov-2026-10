@@ -1,4 +1,4 @@
-source_id,name,email,mobile,mobile_hash,store,account_id,member_id
-ECOM001,Arun K,arun@example.com,+919876543210,,,ACC1001,
-ECOM002,Priya Sharma,priya@example.com,+919876543211,,,ACC1002,
-ECOM003,Meena Devi,meena@example.com,+919876543213,,,ACC1003,
+source_id,name,email,mobile,mobile_hash,store,account_id,member_id,email_verified,address,postcode,purchase_pattern
+ECOM001,Arun K,arun@example.com,+919876543210,,,ACC1001,,true,12 Anna Salai,600002,grocery apparel
+ECOM002,Priya Sharma,priya@example.com,+919876543211,,,ACC1002,,true,45 RS Puram,641002,apparel beauty
+ECOM003,Meena Devi,meena@example.com,+919876543213,,,ACC1003,,true,21 MG Road Chennai,600034,books electronics

@@ -1,0 +1,17 @@
+[
+    {
+        "record_1": {
+            "source_system": "POS",
+            "source_id": "POS003"
+        },
+        "record_2": {
+            "source_system": "LOYALTY",
+            "source_id": "LOY002"
+        },
+        "name_similarity": 0.96,
+        "address_similarity": 1.0,
+        "purchase_pattern_similarity": 1.0,
+        "score": 0.98,
+        "decision": "auto_merge"
+    }
+]

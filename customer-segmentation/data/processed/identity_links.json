@@ -1,3 +1,4 @@
+
 [
     {
         "record_1": {
@@ -8,7 +9,7 @@
             "source_system": "ECOMMERCE",
             "source_id": "ECOM001"
         },
-        "match_rule": "mobile",
+        "match_rule": "email",
         "score": 1.0
     },
     {
@@ -20,7 +21,19 @@
             "source_system": "ECOMMERCE",
             "source_id": "ECOM002"
         },
-        "match_rule": "mobile",
+        "match_rule": "email",
         "score": 1.0
+    },
+    {
+        "record_1": {
+            "source_system": "POS",
+            "source_id": "POS003"
+        },
+        "record_2": {
+            "source_system": "LOYALTY",
+            "source_id": "LOY002"
+        },
+        "match_rule": "probabilistic",
+        "score": 0.98
     }
 ]

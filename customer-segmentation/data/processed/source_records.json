@@ -1,3 +1,4 @@
+
 [
     {
         "source_system": "POS",
@@ -5,12 +6,15 @@
         "name": "Arun Kumar",
         "name_normalized": "arun kumar",
         "email": "arun@example.com",
-        "email_verified": false,
+        "email_verified": true,
         "mobile": "+919876543210",
         "mobile_hash": "",
         "store": "Chennai Central",
         "account_id": "",
-        "member_id": ""
+        "member_id": "",
+        "address": "12 anna salai",
+        "postcode": "600002",
+        "purchase_pattern": "grocery apparel"
     },
     {
         "source_system": "POS",
@@ -18,12 +22,15 @@
         "name": "Priya Sharma",
         "name_normalized": "priya sharma",
         "email": "priya@example.com",
-        "email_verified": false,
+        "email_verified": true,
         "mobile": "+919876543211",
         "mobile_hash": "",
         "store": "Coimbatore North",
         "account_id": "",
-        "member_id": ""
+        "member_id": "",
+        "address": "45 rs puram",
+        "postcode": "641002",
+        "purchase_pattern": "apparel beauty"
     },
     {
         "source_system": "POS",
@@ -31,12 +38,15 @@
         "name": "Ravi Kumar",
         "name_normalized": "ravi kumar",
         "email": "ravi@example.com",
-        "email_verified": false,
+        "email_verified": true,
         "mobile": "+919876543212",
         "mobile_hash": "",
         "store": "Madurai Central",
         "account_id": "",
-        "member_id": ""
+        "member_id": "",
+        "address": "8 kk nagar madurai",
+        "postcode": "625020",
+        "purchase_pattern": "grocery electronics"
     },
     {
         "source_system": "ECOMMERCE",
@@ -44,12 +54,15 @@
         "name": "Arun K",
         "name_normalized": "arun k",
         "email": "arun@example.com",
-        "email_verified": false,
+        "email_verified": true,
         "mobile": "+919876543210",
         "mobile_hash": "",
         "store": "",
         "account_id": "ACC1001",
-        "member_id": ""
+        "member_id": "",
+        "address": "12 anna salai",
+        "postcode": "600002",
+        "purchase_pattern": "grocery apparel"
     },
     {
         "source_system": "ECOMMERCE",
@@ -57,12 +70,15 @@
         "name": "Priya Sharma",
         "name_normalized": "priya sharma",
         "email": "priya@example.com",
-        "email_verified": false,
+        "email_verified": true,
         "mobile": "+919876543211",
         "mobile_hash": "",
         "store": "",
         "account_id": "ACC1002",
-        "member_id": ""
+        "member_id": "",
+        "address": "45 rs puram",
+        "postcode": "641002",
+        "purchase_pattern": "apparel beauty"
     },
     {
         "source_system": "ECOMMERCE",
@@ -70,12 +86,15 @@
         "name": "Meena Devi",
         "name_normalized": "meena devi",
         "email": "meena@example.com",
-        "email_verified": false,
+        "email_verified": true,
         "mobile": "+919876543213",
         "mobile_hash": "",
         "store": "",
         "account_id": "ACC1003",
-        "member_id": ""
+        "member_id": "",
+        "address": "21 mg road chennai",
+        "postcode": "600034",
+        "purchase_pattern": "books electronics"
     },
     {
         "source_system": "LOYALTY",
@@ -88,20 +107,26 @@
         "mobile_hash": "",
         "store": "hash_abc123",
         "account_id": "",
-        "member_id": ""
+        "member_id": "",
+        "address": "5 marina road chennai",
+        "postcode": "600001",
+        "purchase_pattern": "grocery"
     },
     {
         "source_system": "LOYALTY",
         "source_id": "LOY002",
-        "name": "Ravi Kumar",
-        "name_normalized": "ravi kumar",
+        "name": "Ravi Kumer",
+        "name_normalized": "ravi kumer",
         "email": "",
         "email_verified": false,
         "mobile": "",
         "mobile_hash": "",
         "store": "hash_def456",
         "account_id": "",
-        "member_id": ""
+        "member_id": "",
+        "address": "8 k k nagar madurai",
+        "postcode": "625020",
+        "purchase_pattern": "grocery electronics"
     },
     {
         "source_system": "LOYALTY",
@@ -114,6 +139,9 @@
         "mobile_hash": "",
         "store": "hash_ghi789",
         "account_id": "",
-        "member_id": ""
+        "member_id": "",
+        "address": "9 lake view road",
+        "postcode": "641001",
+        "purchase_pattern": "books"
     }
 ]

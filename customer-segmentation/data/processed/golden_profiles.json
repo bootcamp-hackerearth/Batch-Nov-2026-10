@@ -1,0 +1,116 @@
+[
+    {
+        "golden_id": "3fa5cb20-c20d-5aa7-8dbb-581fc260c9cd",
+        "name": "Arun Kumar",
+        "email": "arun@example.com",
+        "mobile": "+919876543210",
+        "first_seen": null,
+        "last_seen": null,
+        "total_spend_12m": 0.0,
+        "visits_12m": 0,
+        "favourite_category": "",
+        "source_records": [
+            {
+                "source_system": "POS",
+                "source_id": "POS001"
+            },
+            {
+                "source_system": "ECOMMERCE",
+                "source_id": "ECOM001"
+            }
+        ]
+    },
+    {
+        "golden_id": "9a20b67d-d043-5d3d-a462-89647713c7b5",
+        "name": "Priya Sharma",
+        "email": "priya@example.com",
+        "mobile": "+919876543211",
+        "first_seen": null,
+        "last_seen": null,
+        "total_spend_12m": 0.0,
+        "visits_12m": 0,
+        "favourite_category": "",
+        "source_records": [
+            {
+                "source_system": "POS",
+                "source_id": "POS002"
+            },
+            {
+                "source_system": "ECOMMERCE",
+                "source_id": "ECOM002"
+            }
+        ]
+    },
+    {
+        "golden_id": "2db7782b-a2af-5d1b-abe4-cef8a4d3618e",
+        "name": "Ravi Kumar",
+        "email": "ravi@example.com",
+        "mobile": "+919876543212",
+        "first_seen": null,
+        "last_seen": null,
+        "total_spend_12m": 0.0,
+        "visits_12m": 0,
+        "favourite_category": "",
+        "source_records": [
+            {
+                "source_system": "POS",
+                "source_id": "POS003"
+            },
+            {
+                "source_system": "LOYALTY",
+                "source_id": "LOY002"
+            }
+        ]
+    },
+    {
+        "golden_id": "1a3216ca-8f78-590f-9399-438a96e1dc61",
+        "name": "Meena Devi",
+        "email": "meena@example.com",
+        "mobile": "+919876543213",
+        "first_seen": null,
+        "last_seen": null,
+        "total_spend_12m": 0.0,
+        "visits_12m": 0,
+        "favourite_category": "",
+        "source_records": [
+            {
+                "source_system": "ECOMMERCE",
+                "source_id": "ECOM003"
+            }
+        ]
+    },
+    {
+        "golden_id": "ad823e62-d5b3-59a1-8166-0411bcc4c375",
+        "name": "Arun Kumar",
+        "email": "",
+        "mobile": "",
+        "first_seen": null,
+        "last_seen": null,
+        "total_spend_12m": 0.0,
+        "visits_12m": 0,
+        "favourite_category": "",
+        "source_records": [
+            {
+                "source_system": "LOYALTY",
+                "source_id": "LOY001"
+            }
+        ]
+    },
+    {
+        "golden_id": "91005008-14e8-52a3-8533-35b2df101987",
+        "name": "Meena Devi",
+        "email": "",
+        "mobile": "",
+        "first_seen": null,
+        "last_seen": null,
+        "total_spend_12m": 0.0,
+        "visits_12m": 0,
+        "favourite_category": "",
+        "source_records": [
+            {
+                "source_system": "LOYALTY",
+                "source_id": "LOY003"
+            }
+        ]
+    }
+]

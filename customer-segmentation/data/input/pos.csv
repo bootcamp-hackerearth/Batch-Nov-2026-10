@@ -1,4 +1,4 @@
-source_id,name,email,mobile,mobile_hash,store,account_id,member_id
-POS001,Arun Kumar,ARUN@example.com,098765 43210,,Chennai Central,,
-POS002,Priya Sharma,priya@example.com,9876543211,,Coimbatore North,,
-POS003,Ravi Kumar,ravi@example.com,9876543212,,Madurai Central,,
+source_id,name,email,mobile,mobile_hash,store,account_id,member_id,email_verified,address,postcode,purchase_pattern
+POS001,Arun Kumar,ARUN@example.com,098765 43210,,Chennai Central,,,true,12 Anna Salai,600002,grocery apparel
+POS002,Priya Sharma,priya@example.com,9876543211,,Coimbatore North,,,true,45 RS Puram,641002,apparel beauty
+POS003,Ravi Kumar,ravi@example.com,9876543212,,Madurai Central,,,true,8 KK Nagar Madurai,625020,grocery electronics

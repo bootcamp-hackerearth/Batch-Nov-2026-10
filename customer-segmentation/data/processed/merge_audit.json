@@ -1,0 +1,26 @@
+[
+    {
+        "operation": "unmerge",
+        "record_1": {
+            "source_system": "POS",
+            "source_id": "POS003"
+        },
+        "record_2": {
+            "source_system": "LOYALTY",
+            "source_id": "LOY002"
+        },
+        "changed_at": "2026-12-06T08:32:32.298495+00:00"
+    },
+    {
+        "operation": "merge",
+        "record_1": {
+            "source_system": "POS",
+            "source_id": "POS003"
+        },
+        "record_2": {
+            "source_system": "LOYALTY",
+            "source_id": "LOY002"
+        },
+        "changed_at": "2026-12-06T08:33:27.964854+00:00"
+    }
+]

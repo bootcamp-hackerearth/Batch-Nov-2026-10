@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 # Get the root directory of our project
@@ -14,5 +15,7 @@ SOURCE_RECORDS_FILE = PROCESSED_DIR / "source_records.json"
 GOLDEN_PROFILES_FILE = PROCESSED_DIR / "golden_profiles.json"
 CONSENT_HISTORY_FILE = PROCESSED_DIR / "consent_history.json"
 IDENTITY_LINKS_FILE = PROCESSED_DIR / "identity_links.json"
+PROBABILISTIC_MATCHES_FILE = PROCESSED_DIR / "probabilistic_matches.json"
+MERGE_AUDIT_FILE = PROCESSED_DIR / "merge_audit.json"
 
 # Keeping common settings in one place instead of repeating them throughout our application
