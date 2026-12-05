@@ -34,6 +34,11 @@ def normalise_record(record: dict, source_system: str) -> dict:
 
     source_id = record.get("source_id", "").strip()
 
+    email_verified = (
+    record.get("email_verified", "").strip().lower()
+    in {"true", "1", "yes"}
+    )
+
     if not source_id:
         raise ValueError("Missing source_id")
 
@@ -47,6 +52,7 @@ def normalise_record(record: dict, source_system: str) -> dict:
         "name": name,
         "name_normalized": name.lower(),
         "email": email,
+        "email_verified": email_verified,
         "mobile": mobile,
         "mobile_hash": record.get("mobile_hash", "").strip(),
         "store": record.get("store", "").strip(),

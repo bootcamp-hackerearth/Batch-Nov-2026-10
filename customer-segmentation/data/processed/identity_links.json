@@ -1,0 +1,26 @@
+[
+    {
+        "record_1": {
+            "source_system": "POS",
+            "source_id": "POS001"
+        },
+        "record_2": {
+            "source_system": "ECOMMERCE",
+            "source_id": "ECOM001"
+        },
+        "match_rule": "mobile",
+        "score": 1.0
+    },
+    {
+        "record_1": {
+            "source_system": "POS",
+            "source_id": "POS002"
+        },
+        "record_2": {
+            "source_system": "ECOMMERCE",
+            "source_id": "ECOM002"
+        },
+        "match_rule": "mobile",
+        "score": 1.0
+    }
+]

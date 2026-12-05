@@ -13,5 +13,6 @@ OUTPUT_DIR = DATA_DIR / "output"
 SOURCE_RECORDS_FILE = PROCESSED_DIR / "source_records.json"
 GOLDEN_PROFILES_FILE = PROCESSED_DIR / "golden_profiles.json"
 CONSENT_HISTORY_FILE = PROCESSED_DIR / "consent_history.json"
+IDENTITY_LINKS_FILE = PROCESSED_DIR / "identity_links.json"
 
 # Keeping common settings in one place instead of repeating them throughout our application
