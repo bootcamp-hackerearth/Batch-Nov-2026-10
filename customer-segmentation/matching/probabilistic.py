@@ -2,6 +2,16 @@ import re
 from itertools import combinations
 from difflib import SequenceMatcher
 
+def match_decision(score: float) -> str:
+    """Determine the action based on a match score."""
+
+    if score >= 0.90:
+        return "auto_merge"
+
+    if score >= 0.70:
+        return "review"
+
+    return "no_action"
 
 def jaro_winkler(first: str, second: str) -> float:
     # Calculate similarity between two names
@@ -163,12 +173,7 @@ def find_probabilistic_matches(
             + 0.2 * purchase_score
         )
 
-        if total_score >= 0.90:
-            decision = "auto_merge"
-        elif total_score >= 0.70:
-            decision = "manual_review"
-        else:
-            decision = "no_action"
+        decision = match_decision(total_score)
 
         matches.append({
             "record_1": {
