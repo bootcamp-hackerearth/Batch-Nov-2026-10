@@ -4,6 +4,7 @@ import math
 import sys
 from collections import Counter, namedtuple
 from pathlib import Path
+from typing import Iterable, Iterator
 
 # Allow direct execution from repo root even though folder name uses a hyphen
 _PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -89,9 +90,10 @@ def cosine_similarity(vec_a: dict[str, float], vec_b: dict[str, float]) -> float
     return dot_product / (norm_a * norm_b)
 
 
-def find_candidates(record: SourceRecord, existing_records: list[SourceRecord]) -> list[SourceRecord]:
-    """Filter records sharing postcode, mobile_norm, or email_norm (excluding self)."""
-    candidates: list[SourceRecord] = []
+def iter_candidates(
+    record: SourceRecord, existing_records: Iterable[SourceRecord]
+) -> Iterator[SourceRecord]:
+    """Generator yielding candidate records sharing postcode, mobile_norm, or email_norm."""
     for cand in existing_records:
         if cand.primary_key == record.primary_key:
             continue
@@ -99,8 +101,12 @@ def find_candidates(record: SourceRecord, existing_records: list[SourceRecord]) 
         same_mobile = bool(record.mobile_norm and cand.mobile_norm == record.mobile_norm)
         same_email = bool(record.email_norm and cand.email_norm == record.email_norm)
         if same_postcode or same_mobile or same_email:
-            candidates.append(cand)
-    return candidates
+            yield cand
+
+
+def find_candidates(record: SourceRecord, existing_records: list[SourceRecord]) -> list[SourceRecord]:
+    """Filter records sharing postcode, mobile_norm, or email_norm (excluding self)."""
+    return list(iter_candidates(record, existing_records))
 
 
 def score_match(
@@ -160,76 +166,4 @@ def score_match(
             MatchResult(cand.primary_key, "probabilistic", score, decision, round(name_sim, 3))
         )
 
-    # Rank highest-scoring candidates first
     return sorted(results, key=lambda item: item.score, reverse=True)
-
-
-if __name__ == "__main__":
-    existing = [
-        SourceRecord(
-            source_system="pos",
-            source_id="POS-001",
-            mobile_norm="+919876543210",
-            email_norm="ananya.rao@example.com",
-            email_verified=True,
-            name_norm="Ananya Rao",
-            postcode="560001",
-        ),
-        SourceRecord(
-            source_system="ecom",
-            source_id="ECOM-002",
-            mobile_norm="+919111111111",
-            email_norm="rohan.m@example.com",
-            email_verified=False,
-            name_norm="Rohan Mehta",
-            postcode="560001",
-        ),
-        SourceRecord(
-            source_system="loyalty",
-            source_id="LOY-003",
-            mobile_norm="+919222222222",
-            email_norm=None,
-            email_verified=False,
-            name_norm="Rohan Mehtha",
-            postcode="560001",
-        ),
-    ]
-
-    # Case 1: Deterministic match by verified email
-    new_email_match = SourceRecord(
-        source_system="ecom",
-        source_id="ECOM-901",
-        email_norm="ananya.rao@example.com",
-        email_verified=True,
-        name_norm="A Rao",
-        postcode="560001",
-    )
-
-    # Case 2: Probabilistic match (typo in name, same postcode, matching address & spend)
-    new_prob_match = SourceRecord(
-        source_system="pos",
-        source_id="POS-902",
-        mobile_norm="+919999999999",
-        email_norm="other@example.com",
-        email_verified=False,
-        name_norm="Rohan Mehtaa",
-        postcode="560001",
-    )
-
-    addresses = {
-        ("ecom", "ECOM-002"): "12 MG Road",
-        ("pos", "POS-902"): "12 MG Road",
-        ("loyalty", "LOY-003"): "99 Brigade Road",
-    }
-    spends = {
-        ("ecom", "ECOM-002"): {"Apparel": 8000.0, "Footwear": 2000.0},
-        ("pos", "POS-902"): {"Apparel": 4000.0, "Footwear": 1000.0},
-        ("loyalty", "LOY-003"): {"Groceries": 5000.0},
-    }
-
-    res1 = score_match(new_email_match, existing, addresses, spends)
-    res2 = score_match(new_prob_match, existing, addresses, spends)
-
-    print("Deterministic Match Result:", res1)
-    print("Probabilistic Match Results (sorted):", res2)
-    print("Decision Counts:", Counter(r.decision for r in res1 + res2))

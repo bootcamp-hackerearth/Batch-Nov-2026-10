@@ -9,15 +9,17 @@ if str(_PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(_PROJECT_DIR))
 
 from golden.recalc import recalculate_golden_profile
+from matching.base import BaseMatcher
 from models import GoldenProfile, IdentityLink, SourceRecord
 
 
-class DeterministicMatcher:
+class DeterministicMatcher(BaseMatcher):
     """Resolves customer records into golden profiles using deterministic rules (F-02)."""
 
     MATCH_SCORE: float = 1.0
 
     def __init__(self) -> None:
+        super().__init__("deterministic")
         self._email_index: dict[str, str] = {}
         self._mobile_index: dict[str, str] = {}
         self._groups: dict[str, list[SourceRecord]] = {}

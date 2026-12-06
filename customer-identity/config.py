@@ -9,16 +9,3 @@ DEFAULT_COUNTRY_CODE = os.getenv("DEFAULT_COUNTRY_CODE", "+91")
 
 DATABASE_URL = os.getenv("DATABASE_URL") or None
 MARKETING_API_KEY = os.getenv("MARKETING_API_KEY") or None
-
-if __name__ == "__main__":
-    for k, v in [
-        ("MATCH_AUTO_THRESHOLD", MATCH_AUTO_THRESHOLD),
-        ("MATCH_REVIEW_THRESHOLD", MATCH_REVIEW_THRESHOLD),
-        ("NAME_SIM_MIN", NAME_SIM_MIN),
-        ("REVIEW_AUTO_CLOSE_DAYS", REVIEW_AUTO_CLOSE_DAYS),
-        ("MIN_MARKETING_AGE", MIN_MARKETING_AGE),
-        ("DEFAULT_COUNTRY_CODE", DEFAULT_COUNTRY_CODE),
-    ]:
-        print(f"{k} = {v!r} ({type(v).__name__})")
-    print("DATABASE_URL set:", bool(DATABASE_URL))
-    print("MARKETING_API_KEY set:", bool(MARKETING_API_KEY))

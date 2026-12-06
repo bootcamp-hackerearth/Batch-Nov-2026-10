@@ -1,21 +1,41 @@
-"""Central custom exception hierarchy for RET-CP-04 (W3D4)."""
-
-from golden.unmerge import UnmergeError
-from segments.export import EmptyExportError
-from segments.rules import SensitiveAttributeError
-
-
 class CustomerIdentityError(Exception):
-    """Base domain exception for RET-CP-04."""
+    pass
 
 
 class ValidationError(ValueError, CustomerIdentityError):
-    """Raised when input data violates business rules (e.g., R-01, R-05)."""
+    pass
+
+
+class InvalidMobileError(ValidationError):
+    pass
+
+
+class MatchRuleError(ValidationError):
+    pass
+
+
+class ScoreThresholdError(ValidationError):
+    pass
+
+
+class SensitiveAttributeError(ValidationError):
+    pass
+
+
+class UnmergeError(ValidationError):
+    pass
+
+
+class EmptyExportError(ValidationError):
+    pass
 
 
 __all__ = [
     "CustomerIdentityError",
     "ValidationError",
+    "InvalidMobileError",
+    "MatchRuleError",
+    "ScoreThresholdError",
     "SensitiveAttributeError",
     "UnmergeError",
     "EmptyExportError",

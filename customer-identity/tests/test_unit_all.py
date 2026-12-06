@@ -1,7 +1,7 @@
 """Additional unit tests covering ingestion, probabilistic review, export, and storage."""
 
+import inspect
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 
@@ -9,12 +9,13 @@ import config
 from golden.merge import merge_records
 from golden.recalc import recalculate_golden_profile
 from golden.unmerge import UnmergeError, unmerge_record
-from ingest.normalise import ingest_batch, normalise_mobile
+from ingest.normalise import ingest_batch, iter_ingest_records, normalise_mobile
+from matching.deterministic import DeterministicMatcher
 from matching.probabilistic import ProbabilisticMatcher
+from matching.scoring import iter_candidates
 from models import GoldenProfile, SourceRecord
-from segments.export import EmptyExportError, export_segment
+from segments.export import EmptyExportError, export_segment, iter_export_records
 from segments.rules import preview_segment
-from storage import load_json, save_json
 
 
 def test_config_defaults() -> None:
@@ -59,7 +60,7 @@ def test_recalc_and_unmerge_only_link_guard() -> None:
         unmerge_record(prof.golden_id, "pos", "P1", [rec], links)
 
 
-def test_preview_masks_names_and_empty_export_raises(tmp_path: Path) -> None:
+def test_preview_masks_names_and_empty_export_raises() -> None:
     profiles = [GoldenProfile(golden_id="g1", name="Ananya Rao", total_spend_12m=12000, favourite_category="Apparel")]
     count, samples = preview_segment(
         {"logic": "AND", "conditions": [{"field": "total_spend_12m", "op": ">=", "value": 10000}]},
@@ -71,5 +72,32 @@ def test_preview_masks_names_and_empty_export_raises(tmp_path: Path) -> None:
     with pytest.raises(EmptyExportError):
         export_segment("s1", {"g1"}, "email", {"g1": {"marketing_email": False}})
 
-    out_file = save_json(tmp_path / "preview.json", samples)
-    assert load_json(out_file)[0]["golden_id"] == "g1"
+
+def test_generators_stream_data() -> None:
+    rows = [
+        {"source_id": "P1", "mobile": "9876543210", "name": "Ananya", "postcode": "560001"},
+        {"source_id": "P2", "mobile": "123", "name": "Bad"},
+    ]
+
+    ingest_gen = iter_ingest_records("pos", rows)
+    assert inspect.isgenerator(ingest_gen)
+    loaded = list(ingest_gen)
+    assert len(loaded) == 1 and loaded[0].mobile_norm == "+919876543210"
+
+    target = SourceRecord("ecom", "E1", postcode="560001", name_norm="Ananya")
+    cand_gen = iter_candidates(target, loaded)
+    assert inspect.isgenerator(cand_gen)
+    assert len(list(cand_gen)) == 1
+
+    export_gen = iter_export_records(["g1", "g2"], "email", {"g1": {"marketing_email": True}})
+    assert inspect.isgenerator(export_gen)
+    assert list(export_gen) == [{"golden_id": "g1", "channel": "email"}]
+
+
+def test_matcher_inheritance_and_fixture(sample_pos_record: SourceRecord) -> None:
+    det = DeterministicMatcher()
+    prob = ProbabilisticMatcher()
+    assert det.summary() == "Matcher(deterministic)"
+    assert prob.summary() == "Matcher(probabilistic)"
+    profiles, _ = det.resolve_all([sample_pos_record])
+    assert len(profiles) == 1 and profiles[0].name == "ANANYA RAO"

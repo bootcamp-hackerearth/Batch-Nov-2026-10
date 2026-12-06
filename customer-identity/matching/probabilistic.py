@@ -16,6 +16,7 @@ from config import (
     NAME_SIM_MIN,
     REVIEW_AUTO_CLOSE_DAYS,
 )
+from matching.base import BaseMatcher
 from matching.deterministic import DeterministicMatcher
 from matching.scoring import cosine_similarity, jaro_winkler_similarity
 from models import SourceRecord
@@ -44,10 +45,11 @@ def classify_score(score: float) -> str:
     return "no_action"
 
 
-class ProbabilisticMatcher:
+class ProbabilisticMatcher(BaseMatcher):
     """Evaluates non-deterministic candidates and manages the review queue."""
 
     def __init__(self) -> None:
+        super().__init__("probabilistic")
         self.review_queue: dict[str, ReviewQueueItem] = {}
 
     def score_pair(

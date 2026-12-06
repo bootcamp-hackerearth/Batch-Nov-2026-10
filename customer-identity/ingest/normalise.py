@@ -3,7 +3,7 @@
 import sys
 from functools import wraps
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterable, Iterator
 
 _PROJECT_DIR = Path(__file__).resolve().parent.parent
 if str(_PROJECT_DIR) not in sys.path:
@@ -131,3 +131,15 @@ def ingest_batch(
             rejected.append({"index": idx, "row": row, "reason": str(exc)})
 
     return loaded, rejected
+
+
+def iter_ingest_records(
+    source: str,
+    rows: Iterable[dict[str, Any]],
+) -> Iterator[SourceRecord]:
+    """Generator that yields valid normalised SourceRecords lazily from an iterable."""
+    for row in rows:
+        try:
+            yield ingest_record(source, row)
+        except ValueError:
+            continue

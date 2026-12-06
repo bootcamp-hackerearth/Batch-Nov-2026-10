@@ -1,200 +1,267 @@
-"""End-to-end demo entrypoint for RET-CP-04 (Customer Segmentation & Profiling).
-
-Runs F-01 through F-08 in sequence for Sprint 1 / External Review #1 demo.
-"""
-
 import sys
-from datetime import datetime, timedelta, timezone
+from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
-_PROJECT_DIR = Path(__file__).resolve().parent
-if str(_PROJECT_DIR) not in sys.path:
-    sys.path.insert(0, str(_PROJECT_DIR))
+PROJECT_DIR = Path(__file__).resolve().parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
 
 from consent.consent import ConsentManager
 from golden.merge import merge_records
+from golden.recalc import recalculate_golden_profile
 from golden.unmerge import unmerge_record
 from ingest.normalise import ingest_batch
 from matching.deterministic import DeterministicMatcher
 from matching.probabilistic import ProbabilisticMatcher
 from models import Segment
-from segments.export import export_segment
+from segments.export import EmptyExportError, export_segment
 from segments.refresh import refresh_segment
 from segments.rules import preview_segment
 
 
-def run_pipeline() -> None:
-    print("=== RET-CP-04: Customer Segmentation & Profiling (End-to-End Demo) ===\n")
+class DemoApplication:
+    def __init__(self):
+        self.records = []
+        self.rejected_records = []
+        self.profiles = []
+        self.links = []
+        self.groups = {}
+        self.probabilistic_matcher = ProbabilisticMatcher()
+        self.consent_manager = ConsentManager()
+        self.consents = {}
+        self.age_bands = {}
+        self.segment = None
+        self.segment_members = set()
+        self.transactions = [
+            {"source_system": "pos", "source_id": "POS-101", "tx_date": date.today(), "amount": 15000, "category": "Apparel"},
+            {"source_system": "pos", "source_id": "POS-103", "tx_date": date.today(), "amount": 6500, "category": "Grocery"},
+            {"source_system": "pos", "source_id": "POS-104", "tx_date": date.today(), "amount": 18000, "category": "Apparel"},
+        ]
 
-    # 1. F-01: Ingest customer records from POS, E-commerce, and Loyalty
-    print("1. [F-01] Ingesting & normalising records...")
-    pos_loaded, pos_rejected = ingest_batch(
-        "pos",
-        [
-            {
-                "source_id": "POS-101",
-                "mobile": "098765 43210",  # T-01 -> +919876543210
-                "email": "Ananya.Rao@Shop.IN",
-                "email_verified": True,
-                "name": "Ananya, Rao!",
-                "postcode": "560001",
-            },
-            {
-                "source_id": "POS-102",
-                "mobile": "12345",  # R-01: < 10 digits -> rejected
-                "name": "Invalid Phone",
-            },
-            {
-                "source_id": "POS-103",
-                "mobile": "+919811111111",
-                "name": "Rohan Mehta",
-                "postcode": "560001",
-            },
-        ],
-    )
-    ecom_loaded, _ = ingest_batch(
-        "ecom",
-        [
-            {
-                "account_id": "ECOM-201",
-                "email": "ananya.rao@shop.in",
-                "email_verified": True,
-                "name": "A. Rao",
-                "postcode": "560001",
-            },
-            {
-                "account_id": "ECOM-202",
-                "phone": "9822222222",
-                "name": "Rohan Mehtaa",
-                "postcode": "560001",
-            },
-        ],
-    )
-    loy_loaded, _ = ingest_batch(
-        "loyalty",
-        [
-            {
-                "member_id": "LOY-301",
-                "mobile_hash": "hash_9911",
-                "mobile": "+919833333333",
-                "name": "Kabir Verma",
-                "postcode": "400001",
+    def load_sample_data(self):
+        if self.records:
+            print("Sample records are already loaded.")
+            return
+        print("\n[F-01] CUSTOMER DATA INGESTION")
+        pos_ok, pos_bad = ingest_batch("pos", [
+            {"source_id": "POS-101", "mobile": "098765 43210", "email": "Ananya.Rao@Shop.IN", "email_verified": True, "name": "Ananya Rao", "postcode": "560001"},
+            {"source_id": "POS-103", "mobile": "+919811111111", "name": "Rohan Mehta", "postcode": "560001"},
+            {"source_id": "POS-104", "mobile": "+919822222222", "email": "meera@shop.in", "email_verified": True, "name": "Meera Nair", "postcode": "600001"},
+        ])
+        ecom_ok, ecom_bad = ingest_batch("ecom", [
+            {"account_id": "ECOM-201", "email": "ananya.rao@shop.in", "email_verified": True, "name": "A. Rao", "postcode": "560001"},
+            {"account_id": "ECOM-202", "phone": "9823333333", "name": "Rohan Mehtaa", "postcode": "560001"},
+        ])
+        loy_ok, loy_bad = ingest_batch("loyalty", [
+            {"member_id": "LOY-301", "mobile_hash": "hash_ananya_01", "mobile": "+919876543210", "name": "Ananya Rao", "postcode": "560001"},
+        ])
+        self.records = pos_ok + ecom_ok + loy_ok
+        self.rejected_records = pos_bad + ecom_bad + loy_bad
+        print(f"Total loaded: {len(self.records)} | Total rejected: {len(self.rejected_records)}")
+        for item in self.rejected_records:
+            print("Rejected:", item["reason"], "| Row:", item["row"])
+
+    def run_deterministic_matching(self):
+        if not self.records:
+            print("Please choose option 1 first.")
+            return
+        print("\n[F-02] DETERMINISTIC CUSTOMER MATCHING")
+        _, self.links = DeterministicMatcher().resolve_all(self.records)
+        records_by_key = {r.primary_key: r for r in self.records}
+        self.groups = defaultdict(list)
+        for link in self.links:
+            self.groups[link.golden_id].append(records_by_key[link.primary_key])
+
+        self.profiles = [
+            recalculate_golden_profile(golden_id=gid, linked_records=recs, transactions=self.transactions)
+            for gid, recs in self.groups.items()
+        ]
+        print(f"Source records: {len(self.records)} -> Golden profiles: {len(self.profiles)}")
+
+        for profile in self.profiles:
+            flags = {
+                "marketing_email": profile.name != "MEERA NAIR",
+                "marketing_sms": True,
+                "marketing_whatsapp": True,
+                "analytics": True,
             }
-        ],
-    )
-    all_records = pos_loaded + ecom_loaded + loy_loaded
-    print(f"   Loaded: {len(all_records)} | Rejected: {len(pos_rejected)}\n")
+            self.consents[profile.golden_id] = flags
+            for purpose, granted in flags.items():
+                self.consent_manager.record_change(profile.golden_id, purpose, granted, "web")
+            self.age_bands[profile.golden_id] = "25-34"
+        print("Demo consent records created (Meera opted out of marketing_email).")
 
-    # 2. F-02: Deterministic matching
-    print("2. [F-02] Running deterministic matching...")
-    det_matcher = DeterministicMatcher()
-    golden_profiles, det_links = det_matcher.resolve_all(all_records)
-    print(f"   Golden profiles after deterministic match: {len(golden_profiles)} (from {len(all_records)} records)\n")
+    def run_probabilistic_matching(self):
+        if not self.records:
+            print("Please choose option 1 first.")
+            return
+        print("\n[F-03] PROBABILISTIC MATCHING")
+        rohan_pos = next(r for r in self.records if r.source_id == "POS-103")
+        rohan_ecom = next(r for r in self.records if r.source_id == "ECOM-202")
+        result = self.probabilistic_matcher.score_pair(
+            rohan_pos, rohan_ecom,
+            address_a="12 MG Road", address_b="12 MG Road",
+            spend_a={"Apparel": 10000}, spend_b={"Electronics": 10000},
+        )
+        if result is None:
+            print("Records did not qualify as a candidate.")
+        else:
+            score, action = result
+            print(f"Candidate: {rohan_pos.source_id} & {rohan_ecom.source_id} | Score: {score:.3f} | Action: {action.upper()}")
+        print("Thresholds: >=0.90 Auto-merge | 0.70-0.89 Review | <0.70 No match")
 
-    # 3. F-03: Probabilistic matching & review queue
-    print("3. [F-03] Running probabilistic scoring on non-deterministic pair...")
-    prob_matcher = ProbabilisticMatcher()
-    pos_rohan = next(r for r in all_records if r.source_id == "POS-103")
-    ecom_rohan = next(r for r in all_records if r.source_id == "ECOM-202")
-    prob_result = prob_matcher.score_pair(
-        pos_rohan,
-        ecom_rohan,
-        address_a="12 MG Road",
-        address_b="12 MG Road",
-        spend_a={"Apparel": 12000.0},
-        spend_b={"Apparel": 6000.0},
-    )
-    print(f"   Pair (POS-103, ECOM-202) -> score & action: {prob_result}\n")
+    def view_profiles(self):
+        if not self.profiles:
+            print("Please choose option 2 first.")
+            return
+        print("\n[F-05] GOLDEN CUSTOMER PROFILES")
+        for i, p in enumerate(self.profiles, start=1):
+            linked = len(self.groups.get(p.golden_id, []))
+            print(
+                f"\n{i}. {p.name} (ID: {p.golden_id[:8]}..., Links: {linked})\n"
+                f"   Mobile: {p.mobile or 'N/A'} | Email: {p.email or 'N/A'}\n"
+                f"   Spend 12m: Rs. {p.total_spend_12m} | Visits: {p.visits_12m} | Fav: {p.favourite_category or 'N/A'}"
+            )
 
-    # 4. F-04 & F-05: Merge, Recalculate, and Unmerge with Audit
-    print("4. [F-04 & F-05] Merge, Golden Profile recalculation, and Unmerge audit...")
-    ananya_recs = [r for r in all_records if r.source_id in {"POS-101", "ECOM-201"}]
-    kabir_rec = next(r for r in all_records if r.source_id == "LOY-301")
+    def demonstrate_merge_unmerge(self):
+        if not self.records:
+            print("Please choose option 1 first.")
+            return
+        print("\n[F-04] MERGE AND UNMERGE")
+        ananya_recs = [r for r in self.records if r.source_id in {"POS-101", "ECOM-201", "LOY-301"}]
+        merged, links, merge_audit = merge_records(
+            ananya_recs, match_rule="email", score=1.0, performed_by="demo_user", transactions=self.transactions
+        )
+        print(f"Merged: {merged.name} | Links: {len(links)} | Audit: {merge_audit.action}")
 
-    sample_txns = [
-        {
-            "source_system": "pos",
-            "source_id": "POS-101",
-            "tx_date": datetime.now(timezone.utc).date(),
-            "amount": 15000.0,
-            "category": "Apparel",
+        rem, sep, _, unmerge_audit = unmerge_record(
+            golden_id=merged.golden_id, source_system="loyalty", source_id="LOY-301",
+            linked_records=ananya_recs, existing_links=links,
+            performed_by="demo_user", reason="Demo unmerge", transactions=self.transactions,
+        )
+        print(f"Unmerged -> Remaining: {rem.name} (2 links) | Split: {sep.name} (1 link) | Audit: {unmerge_audit.action}")
+
+    def manage_consent(self):
+        if not self.profiles:
+            print("Please choose option 2 first.")
+            return
+        print("\n[F-06] CUSTOMER CONSENT")
+        for i, p in enumerate(self.profiles, start=1):
+            print(f"{i}. {p.name} ({p.golden_id[:8]}...)")
+        try:
+            profile = self.profiles[int(input("Select customer number: ")) - 1]
+        except (ValueError, IndexError):
+            print("Invalid selection.")
+            return
+
+        purposes = ["marketing_email", "marketing_sms", "marketing_whatsapp", "analytics"]
+        purpose = input(f"Enter purpose ({', '.join(purposes)}): ").strip().lower()
+        if purpose not in purposes:
+            print("Invalid consent purpose.")
+            return
+        answer = input("Grant consent? (y/n): ").strip().lower()
+        if answer not in {"y", "n"}:
+            print("Enter y or n.")
+            return
+
+        granted = answer == "y"
+        event = self.consent_manager.record_change(profile.golden_id, purpose, granted, "app")
+        self.consents[profile.golden_id] = self.consent_manager.get_latest_flags(profile.golden_id)
+        print(f"Consent updated: {purpose}={granted} at {event.changed_at.isoformat()}")
+
+        if purpose.startswith("marketing_") and not granted and self.segment_members and self.segment:
+            updated = self.consent_manager.propagate_withdrawals(
+                {self.segment.segment_id: self.segment_members}, {self.segment.segment_id: purpose}
+            )
+            self.segment_members = updated[self.segment.segment_id]
+            print("Updated active segment membership.")
+
+    def build_segment(self):
+        if not self.profiles:
+            print("Please choose option 2 first.")
+            return
+        print("\n[F-07] SEGMENT BUILDER & MASKED PREVIEW")
+        rule_json = {
+            "logic": "AND",
+            "conditions": [
+                {"field": "total_spend_12m", "op": ">=", "value": 10000},
+                {"field": "favourite_category", "op": "=", "value": "Apparel"},
+                {"field": "consent.marketing_email", "op": "=", "value": True},
+            ],
         }
-    ]
-    merged_profile, merged_links, merge_audit = merge_records(
-        ananya_recs + [kabir_rec],
-        match_rule="manual",
-        score=1.0,
-        performed_by="demo_user",
-        transactions=sample_txns,
-    )
-    rem_profile, split_profile, _, unmerge_audit = unmerge_record(
-        golden_id=merged_profile.golden_id,
-        source_system="loyalty",
-        source_id="LOY-301",
-        linked_records=ananya_recs + [kabir_rec],
-        existing_links=merged_links,
-        performed_by="demo_user",
-        reason="distinct customer",
-        transactions=sample_txns,
-    )
-    print(f"   Merged audit action: {merge_audit.action} | Unmerged audit action: {unmerge_audit.action}")
-    print(f"   Profile 1: {rem_profile.name} (spend={rem_profile.total_spend_12m}, cat={rem_profile.favourite_category})")
-    print(f"   Profile 2 (split): {split_profile.name}\n")
+        count, samples = preview_segment(rule_json, self.profiles, self.consents, age_bands=self.age_bands)
+        print(f"Matching count: {count} | Masked samples: {samples}")
+        self.segment = Segment(name="High Spend Apparel Email Customers", rule_json=rule_json, owner="demo_analyst")
+        print("Segment created. Use option 8 to refresh.")
 
-    # 5. F-06: Consent & Under-18 governance
-    print("5. [F-06] Recording consent & checking age governance...")
-    cm = ConsentManager()
-    now = datetime.now(timezone.utc)
-    cm.record_change(rem_profile.golden_id, "marketing_email", True, "web", changed_at=now)
-    cm.record_change(split_profile.golden_id, "marketing_email", True, "store", changed_at=now)
+    def refresh_segments(self):
+        if not self.segment:
+            print("Please choose option 7 first.")
+            return
+        print("\n[F-08] SEGMENT REFRESH")
+        self.segment, self.segment_members = refresh_segment(
+            self.segment, self.profiles, self.consents, age_bands=self.age_bands
+        )
+        print(f"Segment: {self.segment.name} | Count: {self.segment.member_count} | Members: {sorted(self.segment_members)}")
 
-    # Mark split_profile as under_18 to demonstrate R-07 / T-08 exclusion
-    age_bands = {rem_profile.golden_id: "25-34", split_profile.golden_id: "under_18"}
-    consents_map = {
-        rem_profile.golden_id: cm.get_latest_flags(rem_profile.golden_id, as_of=now),
-        split_profile.golden_id: cm.get_latest_flags(split_profile.golden_id, as_of=now),
+    def export_segment_data(self):
+        if not self.segment or not self.segment_members:
+            print("Please build (7) and refresh (8) a segment first.")
+            return
+        channel = input("Export channel (email/sms/whatsapp): ").strip().lower()
+        try:
+            result = export_segment(
+                self.segment.segment_id, self.segment_members, channel, self.consents, age_bands=self.age_bands
+            )
+            print(f"Export count: {result['count']} | Payload (no PII): {result['records']}")
+        except (ValueError, EmptyExportError) as error:
+            print("Export not completed:", error)
+
+
+def show_menu():
+    print("\n" + "=" * 54)
+    print("  RET-CP-04: Customer Segmentation & Profiling (S1)")
+    print("=" * 54)
+    print(
+        "1. Load & normalise data      6. Manage consent\n"
+        "2. Deterministic matching     7. Build & preview segment\n"
+        "3. Probabilistic matching     8. Refresh segment\n"
+        "4. View Golden Profiles       9. Export segment (no PII)\n"
+        "5. Merge & Unmerge demo       0. Exit"
+    )
+    print("-" * 54)
+
+
+def main():
+    app = DemoApplication()
+    actions = {
+        "1": app.load_sample_data,
+        "2": app.run_deterministic_matching,
+        "3": app.run_probabilistic_matching,
+        "4": app.view_profiles,
+        "5": app.demonstrate_merge_unmerge,
+        "6": app.manage_consent,
+        "7": app.build_segment,
+        "8": app.refresh_segments,
+        "9": app.export_segment_data,
     }
-    print(f"   Consent map recorded for {len(consents_map)} profiles.\n")
-
-    # 6. F-07: Segment builder & masked preview
-    print("6. [F-07] Building segment & masked preview...")
-    rule_json = {
-        "logic": "AND",
-        "conditions": [
-            {"field": "total_spend_12m", "op": ">=", "value": 10000},
-            {"field": "favourite_category", "op": "=", "value": "Apparel"},
-            {"field": "consent.marketing_email", "op": "=", "value": True},
-        ],
-    }
-    profiles_pool = [rem_profile, split_profile]
-    count, samples = preview_segment(rule_json, profiles_pool, consents_map, age_bands=age_bands)
-    print(f"   Preview count: {count} | Samples (masked): {samples}\n")
-
-    # 7. F-08: Segment refresh, consent withdrawal propagation, & PII-free export
-    print("7. [F-08] Refreshing segment & exporting (PII-free)...")
-    seg = Segment(name="High Spend Apparel Email", rule_json=rule_json, owner="analyst_01")
-    seg, members = refresh_segment(seg, profiles_pool, consents_map, age_bands=age_bands)
-    export_res = export_segment(seg.segment_id, members, "email", consents_map, age_bands=age_bands)
-    print(f"   Refreshed member_count: {seg.member_count}")
-    print(f"   Exported payload (no PII): {export_res['records']}")
-
-    # Propagate consent withdrawal within 24h (R-04, T-06)
-    cm.record_change(
-        rem_profile.golden_id,
-        "marketing_email",
-        False,
-        "app",
-        changed_at=now + timedelta(hours=1),
-    )
-    after_withdrawal = cm.propagate_withdrawals(
-        {seg.segment_id: members},
-        {seg.segment_id: "email"},
-        test_clock=now + timedelta(hours=2),
-        age_bands=age_bands,
-    )
-    print(f"   Members after consent withdrawal: {after_withdrawal[seg.segment_id]}")
-    print("\n=== Demo Complete ===")
+    while True:
+        show_menu()
+        choice = input("Enter choice (0-9): ").strip()
+        if choice == "0":
+            print("Goodbye!")
+            break
+        action = actions.get(choice)
+        if action:
+            try:
+                action()
+            except Exception as error:
+                print(f"Error: {error}")
+        else:
+            print("Invalid choice (0-9).")
+        input("\nPress Enter to continue...")
 
 
 if __name__ == "__main__":
-    run_pipeline()
+    main()
