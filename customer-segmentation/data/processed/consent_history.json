@@ -26,5 +26,19 @@
         "granted": false,
         "source": "Customer withdrawal",
         "changed_at": "2026-12-06T13:53:33.709500+00:00"
+    },
+    {
+        "golden_id": "9a20b67d-d043-5d3d-a462-89647713c7b5",
+        "purpose": "marketing_email",
+        "granted": false,
+        "source": "Withdrawal test",
+        "changed_at": "2026-12-06T14:45:37.807146+00:00"
+    },
+    {
+        "golden_id": "9a20b67d-d043-5d3d-a462-89647713c7b5",
+        "purpose": "marketing_email",
+        "granted": true,
+        "source": "Restore after withdrawal test",
+        "changed_at": "2026-12-06T14:45:37.840998+00:00"
     }
 ]
