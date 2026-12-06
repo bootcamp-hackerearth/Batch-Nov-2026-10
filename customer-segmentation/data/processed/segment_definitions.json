@@ -21,5 +21,17 @@
             }
         ],
         "channel": "email"
+    },
+    {
+        "name": "High Source Count",
+        "description": "Customers appearing in multiple source systems",
+        "conditions": [
+            {
+                "field": "source_count",
+                "operator": "gte",
+                "value": 2
+            }
+        ],
+        "channel": "email"
     }
 ]
