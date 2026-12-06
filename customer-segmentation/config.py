@@ -17,5 +17,6 @@ CONSENT_HISTORY_FILE = PROCESSED_DIR / "consent_history.json"
 IDENTITY_LINKS_FILE = PROCESSED_DIR / "identity_links.json"
 PROBABILISTIC_MATCHES_FILE = PROCESSED_DIR / "probabilistic_matches.json"
 MERGE_AUDIT_FILE = PROCESSED_DIR / "merge_audit.json"
+SEGMENT_DEFINITIONS_FILE = PROCESSED_DIR / "segment_definitions.json"
 
 # Keeping common settings in one place instead of repeating them throughout our application

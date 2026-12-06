@@ -1,0 +1,25 @@
+[
+    {
+        "name": "Multi-source Customers",
+        "description": "Customers connected to at least two source records.",
+        "conditions": [
+            {
+                "field": "source_count",
+                "operator": "gte",
+                "value": 2
+            }
+        ]
+    },
+    {
+        "name": "Email Reachable Customers",
+        "description": "Customers with an email address and email marketing consent.",
+        "conditions": [
+            {
+                "field": "has_email",
+                "operator": "eq",
+                "value": true
+            }
+        ],
+        "channel": "email"
+    }
+]
