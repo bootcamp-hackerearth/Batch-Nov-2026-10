@@ -1,0 +1,30 @@
+[
+    {
+        "golden_id": "3fa5cb20-c20d-5aa7-8dbb-581fc260c9cd",
+        "purpose": "marketing_email",
+        "granted": true,
+        "source": "CLI demonstration",
+        "changed_at": "2026-12-06T13:53:33.709381+00:00"
+    },
+    {
+        "golden_id": "9a20b67d-d043-5d3d-a462-89647713c7b5",
+        "purpose": "marketing_email",
+        "granted": true,
+        "source": "CLI demonstration",
+        "changed_at": "2026-12-06T13:53:33.709410+00:00"
+    },
+    {
+        "golden_id": "2db7782b-a2af-5d1b-abe4-cef8a4d3618e",
+        "purpose": "marketing_email",
+        "granted": true,
+        "source": "CLI demonstration",
+        "changed_at": "2026-12-06T13:53:33.709416+00:00"
+    },
+    {
+        "golden_id": "3fa5cb20-c20d-5aa7-8dbb-581fc260c9cd",
+        "purpose": "marketing_email",
+        "granted": false,
+        "source": "Customer withdrawal",
+        "changed_at": "2026-12-06T13:53:33.709500+00:00"
+    }
+]
