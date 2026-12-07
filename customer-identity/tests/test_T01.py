@@ -2,8 +2,8 @@ from datetime import datetime
 
 import pytest
 
-from ingest.normalise import (load_records, normalise_email, normalise_mobile,
-                              normalise_name, read_ndjson)
+from ingest.normalise import (InvalidMobileError, load_records, normalise_email,
+                              normalise_mobile, normalise_name, read_ndjson)
 
 LOADED = datetime(2026, 12, 2)
 
@@ -17,13 +17,22 @@ def test_t01_mobile_normalisation():
     ("9876543210", "+919876543210"),
     ("+919876543210", "+919876543210"),
     ("919876543210", "+919876543210"),
-    ("12345", None),
     ("", None),
     ("   ", None),
     (None, None),
 ])
 def test_normalise_mobile(raw, expected):
     assert normalise_mobile(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["12345", "98765432", "+12345", "+1234567890123456", "abc"])
+def test_normalise_mobile_invalid_raises(raw):
+    with pytest.raises(InvalidMobileError, match="R-01"):
+        normalise_mobile(raw)
+
+
+def test_invalid_mobile_error_is_a_value_error():
+    assert issubclass(InvalidMobileError, ValueError)
 
 
 def test_normalise_mobile_50_sample_inputs():

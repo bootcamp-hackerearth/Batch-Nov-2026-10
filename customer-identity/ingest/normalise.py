@@ -14,9 +14,14 @@ SOURCE_FIELDS = {
 }
 
 
+class InvalidMobileError(ValueError):
+    """R-01: a mobile number was given but it is not a valid E.164 number."""
+
+
 def normalise_mobile(raw) -> Optional[str]:
     # R-01: E.164. Indian numbers without a country code get +91.
-    # Returns None if the number is rejected (fewer than 10 digits, etc.).
+    # Returns None if no number was given (None or blank).
+    # Raises InvalidMobileError if a number was given but is not valid.
     if raw is None:
         return None
     text = str(raw).strip()
@@ -25,14 +30,16 @@ def normalise_mobile(raw) -> Optional[str]:
 
     digits = re.sub(r"\D", "", text)          # keep digits only
     if text.startswith("+"):
-        return "+" + digits if 10 <= len(digits) <= 15 else None
+        if 10 <= len(digits) <= 15:
+            return "+" + digits
+        raise InvalidMobileError(f"invalid mobile {raw!r} (R-01)")
 
     digits = digits.lstrip("0")               # drop leading 0 like 098765...
     if len(digits) == 10:
         return config.DEFAULT_COUNTRY_CODE + digits
     if len(digits) == 12 and digits.startswith("91"):
         return "+" + digits
-    return None
+    raise InvalidMobileError(f"invalid mobile {raw!r} (R-01)")
 
 
 def normalise_email(raw) -> Optional[str]:
@@ -69,8 +76,9 @@ def load_records(
             continue
 
         raw_mobile = row.get(fields["mobile"]) if fields["mobile"] else None
-        mobile = normalise_mobile(raw_mobile)
-        if raw_mobile and str(raw_mobile).strip() and mobile is None:
+        try:
+            mobile = normalise_mobile(raw_mobile)
+        except InvalidMobileError:
             rejected.append({"source_id": source_id, "reason": "invalid mobile"})
             continue
 

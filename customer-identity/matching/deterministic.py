@@ -41,8 +41,8 @@ def find_links(records: List[SourceRecord]) -> List[Tuple[SourceRecord, SourceRe
 
 
 def group_records(records: List[SourceRecord]) -> List[List[SourceRecord]]:
-    # """Group records that belong to the same person (one group = one golden profile).
-    # If A matches B and B matches C, all three end up in one group."""
+    # Group records that belong to the same person (one group = one golden profile).
+    
     parent = {r.key: r.key for r in records}
 
     def find(key):

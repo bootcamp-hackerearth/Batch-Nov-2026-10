@@ -10,7 +10,7 @@ from data.synthetic.generate import generate
 from golden.merge import merge_records
 from golden.recalc import Sale, recalculate_golden
 from golden.unmerge import unmerge_record
-from ingest.normalise import load_records, normalise_mobile
+from ingest.normalise import InvalidMobileError, load_records, normalise_mobile
 from matching.deterministic import find_links, group_records
 from matching.probabilistic import auto_close_stale, decide_review, find_probable_matches
 from models import CONSENT_PURPOSES
@@ -488,8 +488,12 @@ class App:
     def check_phone(self):
         """R-01: show how a phone number is cleaned."""
         raw = ask("  Phone number: ")
-        result = normalise_mobile(raw)
-        print(f"  Output: {result}" if result else "  Rejected: fewer than 10 digits (R-01)")
+        try:
+            result = normalise_mobile(raw)
+        except InvalidMobileError:
+            print("  Rejected: not a valid phone number (R-01)")
+            return
+        print(f"  Output: {result}" if result else "  Rejected: no number entered")
 
 
 def main():
