@@ -62,3 +62,9 @@ Enforced compliance rules R-04 (remove withdrawn consent within 24h), R-05 (bloc
 
 W3D5
 Wrote pytest unit tests for every function you built in Sprint 1 and  all tests passed.
+
+
+# SPRINT 2
+
+W4D1
+Created the source_record MySQL table (with keys and constraints) and its SQLAlchemy model.
