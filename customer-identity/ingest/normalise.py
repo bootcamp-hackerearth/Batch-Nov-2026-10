@@ -84,6 +84,7 @@ def load_records(
 
         email = normalise_email(row.get(fields["email"])) if fields["email"] else None
         name = normalise_name(row.get(fields["name"])) if fields["name"] else None
+        address_line = str(row.get("address_line") or "").strip() or None
 
         records.append(SourceRecord(
             source_system=source,
@@ -94,6 +95,7 @@ def load_records(
             name_norm=name,
             postcode=row.get("postcode"),
             loaded_at=loaded_at,
+            address_line=address_line,
         ))
     return records, rejected
 

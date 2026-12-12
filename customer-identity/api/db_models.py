@@ -3,8 +3,9 @@ from uuid import UUID
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Index, func
 
 from api.extensions import db
-from models import Consent, GoldenProfile, IdentityLink, Segment, SourceRecord
-
+from golden.recalc import Sale
+from models import (Consent, GoldenProfile, IdentityLink, MergeAudit, Segment,
+                    SourceRecord)
 
 class SourceRecordModel(db.Model):
     """Raw record from one source system. Primary key: (source_system, source_id)."""
@@ -18,6 +19,7 @@ class SourceRecordModel(db.Model):
     email_verified = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
     name_norm = db.Column(db.String(200), nullable=True)           # upper case, punctuation removed
     postcode = db.Column(db.String(20), nullable=True)
+    address_line = db.Column(db.String(200), nullable=True)        # optional, (assumption 1)
     loaded_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
 
     __table_args__ = (
@@ -49,6 +51,7 @@ class SourceRecordModel(db.Model):
             email_verified=record.email_verified,
             name_norm=record.name_norm,
             postcode=record.postcode,
+            address_line=record.address_line,
             loaded_at=record.loaded_at,
         )
 
@@ -62,6 +65,7 @@ class SourceRecordModel(db.Model):
             email_verified=bool(self.email_verified),
             name_norm=self.name_norm,
             postcode=self.postcode,
+            address_line=self.address_line,
             loaded_at=self.loaded_at,
         )
 
@@ -250,4 +254,89 @@ class SegmentModel(db.Model):
             owner=self.owner,
             last_refreshed=self.last_refreshed,
             member_count=self.member_count,
+        )
+
+class MergeAuditModel(db.Model):
+    """History of merges and unmerges. Primary key: id."""
+
+    __tablename__ = "merge_audit"
+
+    id = db.Column(db.CHAR(36), primary_key=True)
+    action = db.Column(db.String(10), nullable=False)               # merge or unmerge
+    golden_id = db.Column(db.CHAR(36), nullable=False)              # no foreign key, see above
+    source_refs = db.Column(db.JSON, nullable=False)                # list of {source_system, source_id}
+    performed_by = db.Column(db.String(100), nullable=False)        # "system" or a user id
+    performed_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("action IN ('merge', 'unmerge')", name="ck_merge_audit_action"),
+        CheckConstraint("JSON_TYPE(source_refs) = 'ARRAY' AND JSON_LENGTH(source_refs) > 0",
+                        name="ck_merge_audit_refs"),
+        Index("ix_merge_audit_golden", "golden_id"),
+        {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
+    )
+
+    @classmethod
+    def from_record(cls, audit: MergeAudit) -> "MergeAuditModel":
+        """Turn a Sprint 1 MergeAudit into a database row."""
+        return cls(
+            id=str(audit.id),
+            action=audit.action,
+            golden_id=str(audit.golden_id),
+            source_refs=audit.source_refs,
+            performed_by=audit.performed_by,
+            performed_at=audit.performed_at,
+        )
+
+    def to_record(self) -> MergeAudit:
+        """Turn a database row back into a Sprint 1 MergeAudit."""
+        return MergeAudit(
+            id=UUID(self.id),
+            action=self.action,
+            golden_id=UUID(self.golden_id),
+            source_refs=self.source_refs,
+            performed_by=self.performed_by,
+            performed_at=self.performed_at,
+        )
+
+class SaleModel(db.Model):
+    """One purchase, linked to a source record. Not in the TDD."""
+
+    __tablename__ = "sale"
+
+    id = db.Column(db.BigInteger, primary_key=True, autoincrement=True)
+    source_system = db.Column(db.String(20), nullable=False)
+    source_id = db.Column(db.String(100), nullable=False)
+    category = db.Column(db.String(100), nullable=False)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    sold_at = db.Column(db.DateTime, nullable=False)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["source_system", "source_id"],
+                             ["source_record.source_system", "source_record.source_id"],
+                             name="fk_sale_source"),
+        CheckConstraint("amount >= 0", name="ck_sale_amount"),
+        Index("ix_sale_source", "source_system", "source_id", "sold_at"),
+        {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
+    )
+
+    @classmethod
+    def from_record(cls, sale: Sale) -> "SaleModel":
+        """Turn a Sprint 1 Sale into a database row."""
+        return cls(
+            source_system=sale.source_system,
+            source_id=sale.source_id,
+            category=sale.category,
+            amount=sale.amount,
+            sold_at=sale.sold_at,
+        )
+
+    def to_record(self) -> Sale:
+        """Turn a database row back into a Sprint 1 Sale."""
+        return Sale(
+            source_system=self.source_system,
+            source_id=self.source_id,
+            category=self.category,
+            amount=self.amount,
+            sold_at=self.sold_at,
         )

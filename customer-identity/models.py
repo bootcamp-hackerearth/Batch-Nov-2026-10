@@ -25,6 +25,7 @@ class SourceRecord:
     name_norm: Optional[str] = None
     postcode: Optional[str] = None
     loaded_at: datetime = field(default_factory=datetime.now)
+    address_line: Optional[str] = None      # not in the TDD (assumption 1)
 
     def __post_init__(self):
         if self.source_system not in SOURCE_SYSTEMS:

@@ -74,3 +74,6 @@ Created the identity_link and golden_profile MySQL tables and their SQLAlchemy m
 
 W4D3
 Created the consent and segment MySQL tables and their SQLAlchemy models.
+
+W4D5
+Created the merge_audit MySQL table/model, and built the POST /api/v1/ingest/{source} endpoint to load a batch of source records (returning 400 if the source is unknown).
