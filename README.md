@@ -68,3 +68,6 @@ Wrote pytest unit tests for every function you built in Sprint 1 and  all tests 
 
 W4D1
 Created the source_record MySQL table (with keys and constraints) and its SQLAlchemy model.
+
+W4D2
+Created the identity_link and golden_profile MySQL tables and their SQLAlchemy models.
