@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Index, func
 
 from api.extensions import db
-from models import GoldenProfile, IdentityLink, SourceRecord
+from models import Consent, GoldenProfile, IdentityLink, Segment, SourceRecord
 
 
 class SourceRecordModel(db.Model):
@@ -163,4 +163,91 @@ class IdentityLinkModel(db.Model):
             match_rule=self.match_rule,
             score=self.score,
             linked_at=self.linked_at,
+        )
+    
+class ConsentModel(db.Model):
+    """Consent history: one row per change, per purpose. Rows are never updated."""
+
+    __tablename__ = "consent"
+
+    id = db.Column(db.BigInteger, primary_key=True, autoincrement=True)   # see assumption 1
+    golden_id = db.Column(db.CHAR(36),
+                          db.ForeignKey("golden_profile.golden_id", name="fk_consent_golden"),
+                          nullable=False)
+    purpose = db.Column(db.String(30), nullable=False)
+    granted = db.Column(db.Boolean, nullable=False)
+    source = db.Column(db.String(20), nullable=False)               # store, web, app, call_centre
+    changed_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("purpose IN ('marketing_email', 'marketing_sms', "
+                        "'marketing_whatsapp', 'analytics')",
+                        name="ck_consent_purpose"),
+        CheckConstraint("source IN ('store', 'web', 'app', 'call_centre')",
+                        name="ck_consent_source"),
+        # "what is the latest change for this customer and purpose" is the common question
+        Index("ix_consent_lookup", "golden_id", "purpose", "changed_at"),
+        {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
+    )
+
+    @classmethod
+    def from_record(cls, change: Consent) -> "ConsentModel":
+        """Turn a Sprint 1 Consent into a database row."""
+        return cls(
+            golden_id=str(change.golden_id),
+            purpose=change.purpose,
+            granted=change.granted,
+            source=change.source,
+            changed_at=change.changed_at,
+        )
+
+    def to_record(self) -> Consent:
+        """Turn a database row back into a Sprint 1 Consent."""
+        return Consent(
+            golden_id=UUID(self.golden_id),
+            purpose=self.purpose,
+            granted=bool(self.granted),
+            source=self.source,
+            changed_at=self.changed_at,
+        )
+
+class SegmentModel(db.Model):
+    """Segment definition. Primary key: segment_id."""
+
+    __tablename__ = "segment"
+
+    segment_id = db.Column(db.CHAR(36), primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    rule_json = db.Column(db.JSON, nullable=False)                  # the rule in F-07
+    owner = db.Column(db.String(100), nullable=False)
+    last_refreshed = db.Column(db.DateTime, nullable=False)
+    member_count = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+
+    __table_args__ = (
+        CheckConstraint("member_count >= 0", name="ck_segment_member_count"),
+        CheckConstraint("JSON_TYPE(rule_json) = 'OBJECT'", name="ck_segment_rule_object"),
+        {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
+    )
+
+    @classmethod
+    def from_record(cls, segment: Segment) -> "SegmentModel":
+        """Turn a Sprint 1 Segment into a database row."""
+        return cls(
+            segment_id=str(segment.segment_id),
+            name=segment.name,
+            rule_json=segment.rule_json,
+            owner=segment.owner,
+            last_refreshed=segment.last_refreshed,
+            member_count=segment.member_count,
+        )
+
+    def to_record(self) -> Segment:
+        """Turn a database row back into a Sprint 1 Segment."""
+        return Segment(
+            segment_id=UUID(self.segment_id),
+            name=self.name,
+            rule_json=self.rule_json,
+            owner=self.owner,
+            last_refreshed=self.last_refreshed,
+            member_count=self.member_count,
         )

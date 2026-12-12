@@ -5,35 +5,34 @@ from uuid import UUID
 from sqlalchemy.exc import DBAPIError
 
 from api import create_app
-from api.db_models import GoldenProfileModel, IdentityLinkModel, SourceRecordModel
+from api.db_models import ConsentModel, GoldenProfileModel, SegmentModel
 from api.extensions import db
 
 app = create_app()
 
-G1 = UUID("00000000-0000-0000-0000-0000000000a1")
-G2 = UUID("00000000-0000-0000-0000-0000000000a2")
-G3 = UUID("00000000-0000-0000-0000-0000000000a3")
-G4 = UUID("00000000-0000-0000-0000-0000000000a4")
-G5 = UUID("00000000-0000-0000-0000-0000000000a5")
-GHOST = UUID("00000000-0000-0000-0000-0000000000ff")       # never inserted
-ALL_GOLDEN = [str(g) for g in (G1, G2, G3, G4, G5)]
+G1 = UUID("00000000-0000-0000-0000-0000000000b1")
+GHOST = UUID("00000000-0000-0000-0000-0000000000fe")       # never inserted
+S1 = UUID("00000000-0000-0000-0000-0000000000c1")
+S2 = UUID("00000000-0000-0000-0000-0000000000c2")
+S3 = UUID("00000000-0000-0000-0000-0000000000c3")
+S4 = UUID("00000000-0000-0000-0000-0000000000c4")
+WHEN = datetime(2026, 12, 2, 10, 0)
+RULE = {"all": [{"field": "total_spend_12m", "op": ">=", "value": 10000},
+                {"field": "consent.marketing_email", "op": "=", "value": True}]}
 
 
-def golden(gid, **over):
-    values = dict(golden_id=str(gid), mobile="+919876543210", email="a@b.com",
-                  name="ASHA NAIR", first_seen=date(2025, 1, 1), last_seen=date(2026, 11, 1),
-                  total_spend_12m=Decimal("12000.00"), visits_12m=5,
-                  favourite_category="Apparel")
+def consent(gid, **over):
+    values = dict(golden_id=str(gid), purpose="marketing_email", granted=True,
+                  source="web", changed_at=WHEN)
     values.update(over)
-    return GoldenProfileModel(**values)
+    return ConsentModel(**values)
 
 
-def link(gid, source_id, **over):
-    values = dict(golden_id=str(gid), source_system="pos", source_id=source_id,
-                  match_rule="email", score=Decimal("1.000"),
-                  linked_at=datetime(2026, 12, 2, 10, 0))
+def segment(sid, **over):
+    values = dict(segment_id=str(sid), name="T3-big spenders", rule_json=RULE,
+                  owner="analyst1", last_refreshed=WHEN, member_count=0)
     values.update(over)
-    return IdentityLinkModel(**values)
+    return SegmentModel(**values)
 
 
 def attempt(label, row):
@@ -50,49 +49,48 @@ def attempt(label, row):
 
 
 def clean():
-    IdentityLinkModel.query.filter(
-        IdentityLinkModel.source_id.like("T2-%")).delete(synchronize_session=False)
+    ConsentModel.query.filter(
+        ConsentModel.golden_id == str(G1)).delete(synchronize_session=False)
+    SegmentModel.query.filter(
+        SegmentModel.name.like("T3-%")).delete(synchronize_session=False)
     GoldenProfileModel.query.filter(
-        GoldenProfileModel.golden_id.in_(ALL_GOLDEN)).delete(synchronize_session=False)
-    SourceRecordModel.query.filter(
-        SourceRecordModel.source_id.like("T2-%")).delete(synchronize_session=False)
+        GoldenProfileModel.golden_id == str(G1)).delete(synchronize_session=False)
     db.session.commit()
 
 
 with app.app_context():
     clean()
-    db.session.add_all([SourceRecordModel(source_system="pos", source_id="T2-1"),
-                        SourceRecordModel(source_system="pos", source_id="T2-2")])
+    db.session.add(GoldenProfileModel(
+        golden_id=str(G1), mobile=None, email=None, name="ASHA NAIR",
+        first_seen=date(2025, 1, 1), last_seen=date(2026, 11, 1),
+        total_spend_12m=Decimal("12000.00"), visits_12m=5, favourite_category="Apparel"))
     db.session.commit()
 
-    attempt("1. valid golden profile", golden(G1))
-    attempt("2. golden, no mobile/email", golden(G2, mobile=None, email=None))
-    attempt("3. golden mobile '98765'", golden(G3, mobile="98765"))
-    attempt("4. golden visits -1", golden(G4, visits_12m=-1))
-    attempt("5. first_seen after last_seen", golden(G5, first_seen=date(2026, 12, 1)))
+    attempt("1. valid consent", consent(G1))
+    attempt("2. second change, same time", consent(G1, granted=False))
+    attempt("3. purpose 'marketing_fax'", consent(G1, purpose="marketing_fax"))
+    attempt("4. source 'sms'", consent(G1, source="sms"))
+    attempt("5. consent, missing golden", consent(GHOST))
 
-    attempt("6. valid link", link(G1, "T2-1"))
-    attempt("7. same record linked twice", link(G2, "T2-1"))
-    attempt("8. link to missing golden", link(GHOST, "T2-2"))
-    attempt("9. link to missing source", link(G1, "T2-NOPE"))
-    attempt("10. match_rule 'name'", link(G1, "T2-2", match_rule="name"))
-    attempt("11. score 1.5", link(G1, "T2-2", score=Decimal("1.500")))
-    attempt("12. valid probabilistic link",
-            link(G1, "T2-2", match_rule="probabilistic", score=Decimal("0.920")))
+    attempt("6. valid segment", segment(S1))
+    attempt("7. member_count -1", segment(S2, member_count=-1))
+    attempt("8. rule_json is a list", segment(S3, rule_json=[1, 2]))
+    attempt("9. segment without name", segment(S4, name=None))
 
     try:
         db.session.delete(db.session.get(GoldenProfileModel, str(G1)))
         db.session.commit()
-        print(f"{'13. delete golden with links':<34} deleted")
+        print(f"{'10. delete golden with consent':<34} deleted")
     except DBAPIError:
         db.session.rollback()
-        print(f"{'13. delete golden with links':<34} rejected")
+        print(f"{'10. delete golden with consent':<34} rejected")
     db.session.expunge_all()
 
-    g = db.session.get(GoldenProfileModel, str(G1)).to_record()
-    print("14. round trip golden", g.golden_id == G1, g.total_spend_12m, g.name)
-    l = db.session.get(IdentityLinkModel, ("pos", "T2-2")).to_record()
-    print("15. round trip link", l.key, l.score, l.golden_id == G1)
+    latest = (ConsentModel.query.filter_by(golden_id=str(G1), purpose="marketing_email")
+              .order_by(ConsentModel.id.desc()).first().to_record())
+    print("11. latest consent", latest.purpose, latest.granted, latest.source)
+    seg = db.session.get(SegmentModel, str(S1)).to_record()
+    print("12. round trip segment", seg.segment_id == S1, seg.rule_json == RULE, seg.owner)
 
     clean()
     print("Cleaned up.")

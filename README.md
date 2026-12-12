@@ -71,3 +71,6 @@ Created the source_record MySQL table (with keys and constraints) and its SQLAlc
 
 W4D2
 Created the identity_link and golden_profile MySQL tables and their SQLAlchemy models.
+
+W4D3
+Created the consent and segment MySQL tables and their SQLAlchemy models.
