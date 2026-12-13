@@ -107,3 +107,7 @@ W4D5
 - What should the review queue's `fields` contain?
 - How is a reviewer identified: a login, or a name string?
 - Should consent histories be combined when two profiles merge?
+
+
+W5D1
+Built POST /api/v1/golden/{golden_id}/unmerge (split a record from a golden profile; 404 / 422 errors) and PUT /api/v1/consent/{golden_id} (update customer consent flags; 404 / 422 errors).

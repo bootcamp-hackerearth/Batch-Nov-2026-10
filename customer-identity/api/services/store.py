@@ -60,3 +60,10 @@ def spend_vectors(records: List[SourceRecord]) -> dict:
     for sale in load_sales(records):
         vectors[(sale.source_system, sale.source_id)][sale.category] += float(sale.amount)
     return {key: dict(totals) for key, totals in vectors.items()}
+
+def parse_uuid(value):
+    """A UUID from text, or None when the text is not a valid UUID."""
+    try:
+        return UUID(str(value))
+    except ValueError:
+        return None
