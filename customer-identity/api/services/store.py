@@ -1,3 +1,4 @@
+from collections import defaultdict
 from typing import List, Tuple
 from uuid import UUID
 
@@ -52,3 +53,10 @@ def save_profile(profile: GoldenProfile) -> None:
     row.total_spend_12m = profile.total_spend_12m
     row.visits_12m = profile.visits_12m
     row.favourite_category = profile.favourite_category
+
+def spend_vectors(records: List[SourceRecord]) -> dict:
+    """{(source_system, source_id): {category: total spend}} for these records."""
+    vectors = defaultdict(lambda: defaultdict(float))
+    for sale in load_sales(records):
+        vectors[(sale.source_system, sale.source_id)][sale.category] += float(sale.amount)
+    return {key: dict(totals) for key, totals in vectors.items()}

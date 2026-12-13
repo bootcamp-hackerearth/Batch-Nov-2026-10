@@ -75,5 +75,35 @@ Created the identity_link and golden_profile MySQL tables and their SQLAlchemy m
 W4D3
 Created the consent and segment MySQL tables and their SQLAlchemy models.
 
-W4D5
+W4D4
 Created the merge_audit MySQL table/model, and built the POST /api/v1/ingest/{source} endpoint to load a batch of source records (returning 400 if the source is unknown).
+
+W4D5
+## W4D5: Review queue and probabilistic matching (Week 4 checkpoint)
+
+**Completed**
+- Added the `review_queue` table and model. Each row holds a probable match: a pair of source records, a score, and a status (open, merged, kept_separate, auto_closed).
+- Connected probabilistic matching (F-03, R-03) to ingest. It runs only when no verified-email or mobile match is found. The new record is scored against records in the same postcode:
+  - 0.90 or more: merged automatically
+  - 0.70 to 0.89: added to the review queue
+  - below 0.70: no action
+- Added `GET /api/v1/review-queue`, which lists the open items.
+- Added `POST /api/v1/review-queue/{id}/decision` with `{decision: merge | keep_separate, reviewer}`. It returns 404 for an unknown item, 409 if already decided, and 422 for an invalid decision or a missing reviewer.
+- A "merge" decision joins the two golden profiles. The older profile survives, links and consent history move to it, the profile is recalculated, and a row is written to `merge_audit`.
+- Removed the foreign key from `sale`, so sales can be loaded before their source record. Without this, a new record's spend pattern was always empty and its score could never reach 0.90.
+
+**Design decisions**
+- The `review_queue` table is not in the TDD. It stores the Sprint 1 `ReviewItem`, and a unique pair constraint prevents queueing the same two records twice.
+- The review queue response shows name, postcode and address only. It never shows mobile or email (data minimisation).
+- Business logic stays in the Sprint 1 functions. The routes are thin and the services in `api/services/` connect them to MySQL.
+
+**Pending / known limitations**
+- The 30-day auto-close of old review items exists in Sprint 1 but is not scheduled yet.
+- Golden profile spend, visits and favourite category are recalculated only on merge or unmerge. A sales loader that also recalculates is still to come.
+- Postcode matching scans every record in the postcode, which would not scale to 10 million customers.
+- There is no memory of "do not re-merge" after an unmerge.
+
+**Open questions for the mentor**
+- What should the review queue's `fields` contain?
+- How is a reviewer identified: a login, or a name string?
+- Should consent histories be combined when two profiles merge?

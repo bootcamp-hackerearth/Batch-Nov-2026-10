@@ -1,11 +1,11 @@
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Index, func
+from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Index, UniqueConstraint, func
 
 from api.extensions import db
 from golden.recalc import Sale
-from models import (Consent, GoldenProfile, IdentityLink, MergeAudit, Segment,
-                    SourceRecord)
+from models import (Consent, GoldenProfile, IdentityLink, MergeAudit, ReviewItem,
+                    Segment, SourceRecord)
 
 class SourceRecordModel(db.Model):
     """Raw record from one source system. Primary key: (source_system, source_id)."""
@@ -312,9 +312,6 @@ class SaleModel(db.Model):
     sold_at = db.Column(db.DateTime, nullable=False)
 
     __table_args__ = (
-        ForeignKeyConstraint(["source_system", "source_id"],
-                             ["source_record.source_system", "source_record.source_id"],
-                             name="fk_sale_source"),
         CheckConstraint("amount >= 0", name="ck_sale_amount"),
         Index("ix_sale_source", "source_system", "source_id", "sold_at"),
         {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
@@ -339,4 +336,68 @@ class SaleModel(db.Model):
             category=self.category,
             amount=self.amount,
             sold_at=self.sold_at,
+        )
+
+class ReviewQueueModel(db.Model):
+    """A probable match waiting for a human decision. Not in the TDD."""
+
+    __tablename__ = "review_queue"
+
+    item_id = db.Column(db.CHAR(36), primary_key=True)
+    record_a_system = db.Column(db.String(20), nullable=False)
+    record_a_id = db.Column(db.String(100), nullable=False)
+    record_b_system = db.Column(db.String(20), nullable=False)
+    record_b_id = db.Column(db.String(100), nullable=False)
+    score = db.Column(db.Numeric(4, 3), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
+    status = db.Column(db.String(20), nullable=False, default="open", server_default="open")
+    decided_by = db.Column(db.String(100), nullable=True)
+    decided_at = db.Column(db.DateTime, nullable=True)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["record_a_system", "record_a_id"],
+                             ["source_record.source_system", "source_record.source_id"],
+                             name="fk_review_record_a"),
+        ForeignKeyConstraint(["record_b_system", "record_b_id"],
+                             ["source_record.source_system", "source_record.source_id"],
+                             name="fk_review_record_b"),
+        CheckConstraint("status IN ('open', 'merged', 'kept_separate', 'auto_closed')",
+                        name="ck_review_status"),
+        CheckConstraint("score >= 0 AND score <= 1", name="ck_review_score"),
+        CheckConstraint("(status = 'open' AND decided_at IS NULL) OR "
+                        "(status <> 'open' AND decided_at IS NOT NULL)",
+                        name="ck_review_decided"),
+        UniqueConstraint("record_a_system", "record_a_id", "record_b_system", "record_b_id",
+                         name="uq_review_pair"),
+        Index("ix_review_status", "status"),
+        {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
+    )
+
+    @classmethod
+    def from_record(cls, item: ReviewItem) -> "ReviewQueueModel":
+        """Turn a Sprint 1 ReviewItem into a database row."""
+        return cls(
+            item_id=str(item.item_id),
+            record_a_system=item.record_a[0],
+            record_a_id=item.record_a[1],
+            record_b_system=item.record_b[0],
+            record_b_id=item.record_b[1],
+            score=item.score,
+            created_at=item.created_at,
+            status=item.status,
+            decided_by=item.decided_by,
+            decided_at=item.decided_at,
+        )
+
+    def to_record(self) -> ReviewItem:
+        """Turn a database row back into a Sprint 1 ReviewItem."""
+        return ReviewItem(
+            item_id=UUID(self.item_id),
+            record_a=(self.record_a_system, self.record_a_id),
+            record_b=(self.record_b_system, self.record_b_id),
+            score=self.score,
+            created_at=self.created_at,
+            status=self.status,
+            decided_by=self.decided_by,
+            decided_at=self.decided_at,
         )

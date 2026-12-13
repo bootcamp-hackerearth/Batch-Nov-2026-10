@@ -1,16 +1,19 @@
-from typing import List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 from uuid import UUID, uuid4
 
-from sqlalchemy import or_, tuple_
+from sqlalchemy import and_, or_, tuple_
 
-from api.db_models import IdentityLinkModel, MergeAuditModel, SourceRecordModel
+from api.db_models import (IdentityLinkModel, MergeAuditModel, ReviewQueueModel,
+                           SourceRecordModel)
 from api.extensions import db
-from api.services.store import load_group, load_sales, save_profile
+from api.services.merge_service import merge_profiles
+from api.services.store import load_group, load_sales, save_profile, spend_vectors
 from golden.merge import merge_records
 from golden.recalc import recalculate_golden
 from ingest.normalise import load_records
 from matching.deterministic import deterministic_rule
-from models import IdentityLink, SourceRecord
+from matching.probabilistic import score_match
+from models import IdentityLink, ReviewItem, SourceRecord
 
 # longest text each column can hold
 FIELD_LIMITS = {"source_id": 100, "email_norm": 254, "name_norm": 200,
@@ -64,7 +67,8 @@ def _ingest_one(record: SourceRecord, now, performed_by: str) -> Optional[str]:
     db.session.flush()                      # the record must exist before its link
 
     if not golden_ids:
-        _create_profile(record, now)
+        new_golden_id = _create_profile(record, now)
+        _probabilistic_step(record, new_golden_id, now, performed_by)
     else:
         rule = "email" if any(rule == "email" for _other, rule in matches) else "mobile"
         _merge_into(next(iter(golden_ids)), record, rule, now, performed_by)
@@ -101,7 +105,7 @@ def _golden_ids_of(records: List[SourceRecord]) -> Set[UUID]:
     return {UUID(row.golden_id) for row in rows}
 
 
-def _create_profile(record: SourceRecord, now) -> None:
+def _create_profile(record: SourceRecord, now) -> UUID:
     """No match: the record becomes a new golden profile of its own."""
     golden_id = uuid4()
     profile = recalculate_golden(golden_id, [record], load_sales([record]), now)
@@ -109,6 +113,8 @@ def _create_profile(record: SourceRecord, now) -> None:
     db.session.flush()                      # the profile must exist before its link
     link = IdentityLink(golden_id, record.source_system, record.source_id, "manual", 1.0, now)
     db.session.add(IdentityLinkModel.from_record(link))
+    db.session.flush()
+    return golden_id
 
 
 def _merge_into(golden_id: UUID, record: SourceRecord, rule: str, now, performed_by: str) -> None:
@@ -123,3 +129,64 @@ def _merge_into(golden_id: UUID, record: SourceRecord, rule: str, now, performed
         if link.key == record.key:          # links of the older records stay as they were
             db.session.add(IdentityLinkModel.from_record(link))
     db.session.add(MergeAuditModel.from_record(result.audit))
+
+
+def _probabilistic_step(record: SourceRecord, new_golden_id: UUID, now, performed_by: str) -> None:
+    """Compare a record with the same-postcode records (F-03, R-03)."""
+    if not record.postcode:
+        return
+    rows = SourceRecordModel.query.filter(
+        SourceRecordModel.postcode == record.postcode,
+        ~and_(SourceRecordModel.source_system == record.source_system,
+              SourceRecordModel.source_id == record.source_id),
+    ).all()
+    candidates = [row.to_record() for row in rows]
+    if not candidates:
+        return
+
+    golden_of = _golden_ids_by_key(candidates)
+    spends = spend_vectors(candidates + [record])
+
+    best: Dict[UUID, tuple] = {}            # best score per existing golden profile
+    for other in candidates:
+        golden_id = golden_of.get(other.key)
+        if golden_id is None or golden_id == new_golden_id:
+            continue
+        result = score_match(other, record, other.address_line, record.address_line,
+                             spends.get(other.key), spends.get(record.key))
+        if result.match_rule != "probabilistic":     # below 0.70, or a deterministic match
+            continue
+        if golden_id not in best or result.score > best[golden_id][1].score:
+            best[golden_id] = (other, result)
+
+    merge_target = None
+    for golden_id, (other, result) in sorted(best.items(),
+                                             key=lambda item: item[1][1].score, reverse=True):
+        if result.decision == "merge" and merge_target is None:
+            merge_target = (golden_id, result.score)         # only the best one is merged
+        else:
+            _queue_review(other, record, result.score, now)
+    if merge_target:
+        merge_profiles(merge_target[0], new_golden_id, "probabilistic",
+                       merge_target[1], now, performed_by)
+
+
+def _golden_ids_by_key(records: List[SourceRecord]) -> Dict[tuple, UUID]:
+    """Which golden profile each of these source records belongs to."""
+    keys = [record.key for record in records]
+    rows = IdentityLinkModel.query.filter(
+        tuple_(IdentityLinkModel.source_system, IdentityLinkModel.source_id).in_(keys)
+    ).all()
+    return {(row.source_system, row.source_id): UUID(row.golden_id) for row in rows}
+
+
+def _queue_review(a: SourceRecord, b: SourceRecord, score, now) -> None:
+    """Put a probable pair in the review queue (once per pair)."""
+    first, second = sorted([a, b], key=lambda record: record.key)
+    already = ReviewQueueModel.query.filter_by(
+        record_a_system=first.source_system, record_a_id=first.source_id,
+        record_b_system=second.source_system, record_b_id=second.source_id).first()
+    if already:
+        return
+    item = ReviewItem(uuid4(), first.key, second.key, score, now)
+    db.session.add(ReviewQueueModel.from_record(item))
