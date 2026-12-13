@@ -1,14 +1,15 @@
 from collections import defaultdict
-from typing import List, Tuple
+from datetime import date
+from typing import Dict, List, Tuple
 from uuid import UUID
 
-from sqlalchemy import tuple_
+from sqlalchemy import and_, tuple_
 
-from api.db_models import (GoldenProfileModel, IdentityLinkModel, SaleModel,
-                           SourceRecordModel)
+from api.db_models import (ConsentModel, GoldenProfileModel, IdentityLinkModel,
+                           SaleModel, SourceRecordModel)
 from api.extensions import db
 from golden.recalc import Sale
-from models import GoldenProfile, IdentityLink, SourceRecord
+from models import Consent, GoldenProfile, IdentityLink, SourceRecord
 
 
 def load_source_records(keys) -> List[SourceRecord]:
@@ -67,3 +68,30 @@ def parse_uuid(value):
         return UUID(str(value))
     except ValueError:
         return None
+
+
+def load_consent_history(golden_ids=None) -> List[Consent]:
+    """Consent changes, oldest first. Pass golden_ids to load only those customers."""
+    query = ConsentModel.query
+    if golden_ids is not None:
+        if not golden_ids:
+            return []
+        query = query.filter(ConsentModel.golden_id.in_([str(g) for g in golden_ids]))
+    rows = query.order_by(ConsentModel.changed_at, ConsentModel.id).all()
+    return [row.to_record() for row in rows]
+
+
+def load_birth_dates() -> Dict[UUID, date]:
+    """Date of birth per golden profile, taken from its linked source records (R-07).
+    If several records have one, the most recently loaded record wins."""
+    rows = (db.session.query(IdentityLinkModel.golden_id,
+                             SourceRecordModel.date_of_birth,
+                             SourceRecordModel.loaded_at)
+            .select_from(IdentityLinkModel)
+            .join(SourceRecordModel,
+                  and_(SourceRecordModel.source_system == IdentityLinkModel.source_system,
+                       SourceRecordModel.source_id == IdentityLinkModel.source_id))
+            .filter(SourceRecordModel.date_of_birth.isnot(None))
+            .order_by(SourceRecordModel.loaded_at)
+            .all())
+    return {UUID(row.golden_id): row.date_of_birth for row in rows}

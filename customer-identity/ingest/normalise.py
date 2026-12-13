@@ -1,6 +1,6 @@
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Iterable, List, Optional, Tuple
 
 import config
@@ -85,6 +85,17 @@ def load_records(
         email = normalise_email(row.get(fields["email"])) if fields["email"] else None
         name = normalise_name(row.get(fields["name"])) if fields["name"] else None
         address_line = str(row.get("address_line") or "").strip() or None
+        raw_dob = row.get("date_of_birth")
+        date_of_birth = None
+        if raw_dob not in (None, ""):
+            try:
+                date_of_birth = date.fromisoformat(str(raw_dob).strip())
+            except ValueError:
+                date_of_birth = None
+            if date_of_birth is None or date_of_birth > loaded_at.date():
+                rejected.append({"source_id": source_id, "reason": "invalid date_of_birth"})
+                continue
+
 
         records.append(SourceRecord(
             source_system=source,
@@ -96,6 +107,7 @@ def load_records(
             postcode=row.get("postcode"),
             loaded_at=loaded_at,
             address_line=address_line,
+            date_of_birth=date_of_birth,
         ))
     return records, rejected
 

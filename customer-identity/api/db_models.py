@@ -20,6 +20,7 @@ class SourceRecordModel(db.Model):
     name_norm = db.Column(db.String(200), nullable=True)           # upper case, punctuation removed
     postcode = db.Column(db.String(20), nullable=True)
     address_line = db.Column(db.String(200), nullable=True)        # optional, (assumption 1)
+    date_of_birth = db.Column(db.Date, nullable=True)               # optional, see assumption 2
     loaded_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
 
     __table_args__ = (
@@ -52,6 +53,7 @@ class SourceRecordModel(db.Model):
             name_norm=record.name_norm,
             postcode=record.postcode,
             address_line=record.address_line,
+            date_of_birth=record.date_of_birth,
             loaded_at=record.loaded_at,
         )
 
@@ -66,6 +68,7 @@ class SourceRecordModel(db.Model):
             name_norm=self.name_norm,
             postcode=self.postcode,
             address_line=self.address_line,
+            date_of_birth=self.date_of_birth,
             loaded_at=self.loaded_at,
         )
 
@@ -401,3 +404,23 @@ class ReviewQueueModel(db.Model):
             decided_by=self.decided_by,
             decided_at=self.decided_at,
         )
+
+
+class SegmentMemberModel(db.Model):
+    """Who is in which segment. Not in the TDD. Primary key: (segment_id, golden_id)."""
+
+    __tablename__ = "segment_member"
+
+    segment_id = db.Column(db.CHAR(36),
+                           db.ForeignKey("segment.segment_id", ondelete="CASCADE",
+                                         name="fk_segment_member_segment"),
+                           primary_key=True)
+    golden_id = db.Column(db.CHAR(36),
+                          db.ForeignKey("golden_profile.golden_id", ondelete="CASCADE",
+                                        name="fk_segment_member_golden"),
+                          primary_key=True)
+
+    __table_args__ = (
+        Index("ix_segment_member_golden", "golden_id"),
+        {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"},
+    )

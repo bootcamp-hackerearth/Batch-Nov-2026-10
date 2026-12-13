@@ -79,7 +79,7 @@ W4D4
 Created the merge_audit MySQL table/model, and built the POST /api/v1/ingest/{source} endpoint to load a batch of source records (returning 400 if the source is unknown).
 
 W4D5
-## W4D5: Review queue and probabilistic matching (Week 4 checkpoint)
+W4D5: Review queue and probabilistic matching (Week 4 checkpoint)
 
 **Completed**
 - Added the `review_queue` table and model. Each row holds a probable match: a pair of source records, a score, and a status (open, merged, kept_separate, auto_closed).
@@ -111,3 +111,10 @@ W4D5
 
 W5D1
 Built POST /api/v1/golden/{golden_id}/unmerge (split a record from a golden profile; 404 / 422 errors) and PUT /api/v1/consent/{golden_id} (update customer consent flags; 404 / 422 errors).
+
+
+W5D2: Segments and export
+
+- Added `POST /api/v1/segments` (201, 422 for an invalid or sensitive rule) and `POST /api/v1/segments/{id}/export` (202, 422 if the consent filter removes everyone). Membership is stored in a new `segment_member` table, and exports are CSV files with `golden_id` and `channel` only.
+- Source records accept an optional `date_of_birth` (R-07), and withdrawing marketing consent now removes the customer from all segments.
+- Pending: the nightly 03:00 refresh job (F-08) is not built yet, so segment membership is a snapshot until then.
