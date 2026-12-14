@@ -118,3 +118,7 @@ W5D2: Segments and export
 - Added `POST /api/v1/segments` (201, 422 for an invalid or sensitive rule) and `POST /api/v1/segments/{id}/export` (202, 422 if the consent filter removes everyone). Membership is stored in a new `segment_member` table, and exports are CSV files with `golden_id` and `channel` only.
 - Source records accept an optional `date_of_birth` (R-07), and withdrawing marketing consent now removes the customer from all segments.
 - Pending: the nightly 03:00 refresh job (F-08) is not built yet, so segment membership is a snapshot until then.
+
+
+W5D3
+Wrote automated acceptance tests (in pytest) for T-01 (mobile normalization), T-02 (deterministic linking), T-03 (no matching on name alone), and T-04 (probabilistic score thresholds).
