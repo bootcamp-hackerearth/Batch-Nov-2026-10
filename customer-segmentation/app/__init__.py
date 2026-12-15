@@ -13,7 +13,7 @@ def create_app():
 
     db.init_app(app)
 
-    from app.models import SourceRecord
+    from app.models import SourceRecord, GoldenProfile, IdentityLink
 
     with app.app_context():
         db.create_all()
