@@ -122,3 +122,6 @@ W5D2: Segments and export
 
 W5D3
 Wrote automated acceptance tests (in pytest) for T-01 (mobile normalization), T-02 (deterministic linking), T-03 (no matching on name alone), and T-04 (probabilistic score thresholds).
+
+W5D4
+Wrote automated acceptance tests (in pytest or Postman) for T-05 (unmerge), T-06 (consent removal), T-07 (export filter), and T-08 (under-18 exclusion).
