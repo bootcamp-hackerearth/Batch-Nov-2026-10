@@ -3,3 +3,4 @@ from app.models.golden_profile import GoldenProfile
 from app.models.identity_link import IdentityLink
 from app.models.consent import Consent
 from app.models.segment import Segment
+from app.models.merge_audit import MergeAudit

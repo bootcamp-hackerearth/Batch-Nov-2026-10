@@ -8,6 +8,7 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = (
         "mysql+pymysql://root:maxpayne@localhost/customer_segmentation"
     )
+
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     db.init_app(app)
@@ -17,8 +18,13 @@ def create_app():
         GoldenProfile,
         IdentityLink,
         Consent,
-        Segment
+        Segment,
+        MergeAudit
     )
+
+    from app.api import api_bp
+
+    app.register_blueprint(api_bp, url_prefix="/api/v1")
 
     with app.app_context():
         db.create_all()
