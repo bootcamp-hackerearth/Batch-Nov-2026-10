@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/golden/{{goldenId}}/unmerge"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "source_system": "ecom",
+      "source_id": "D{{run}}-E1",
+      "reason": "different person"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", function () { pm.response.to.have.status(200); });
+      const b = pm.response.json();
+      pm.test("returns new_golden_id", function () { pm.expect(b).to.have.property("new_golden_id"); });
+      pm.collectionVariables.set("newGoldenId", b.new_golden_id);
+    language: text/javascript
+order: 1000

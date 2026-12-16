@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/segments/{{segmentId}}/export"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "channel": "email"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 202", function () { pm.response.to.have.status(202); });
+      const b = pm.response.json();
+      pm.test("has export_id and a count", function () { pm.expect(b).to.have.property("export_id"); pm.expect(b.count).to.be.at.least(1); });
+    language: text/javascript
+order: 3000

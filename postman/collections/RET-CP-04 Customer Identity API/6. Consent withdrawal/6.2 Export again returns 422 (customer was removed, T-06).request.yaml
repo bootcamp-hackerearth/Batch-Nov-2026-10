@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/segments/{{segmentId}}/export"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "channel": "email"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 422", function () { pm.response.to.have.status(422); });
+      pm.test("Response has an error message", function () { pm.expect(pm.response.json()).to.have.property("error"); });
+    language: text/javascript
+order: 2000

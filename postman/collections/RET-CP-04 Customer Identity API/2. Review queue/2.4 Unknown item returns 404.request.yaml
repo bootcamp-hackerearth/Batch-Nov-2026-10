@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/review-queue/00000000-0000-0000-0000-000000000000/decision"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "decision": "merge",
+      "reviewer": "analyst1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 404", function () { pm.response.to.have.status(404); });
+      pm.test("Response has an error message", function () { pm.expect(pm.response.json()).to.have.property("error"); });
+    language: text/javascript
+order: 4000

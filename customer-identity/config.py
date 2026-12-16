@@ -14,3 +14,4 @@ DEFAULT_COUNTRY_CODE = "+91"      # R-01
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 API_KEY = os.getenv("API_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY")
