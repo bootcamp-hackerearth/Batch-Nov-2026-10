@@ -19,7 +19,8 @@ def create_app():
         IdentityLink,
         Consent,
         Segment,
-        MergeAudit
+        MergeAudit,
+        ReviewQueue
     )
 
     from app.api import api_bp
