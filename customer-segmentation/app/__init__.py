@@ -1,4 +1,3 @@
-
 from flask import Flask
 from app.database import db
 
@@ -13,7 +12,13 @@ def create_app():
 
     db.init_app(app)
 
-    from app.models import SourceRecord, GoldenProfile, IdentityLink
+    from app.models import (
+        SourceRecord,
+        GoldenProfile,
+        IdentityLink,
+        Consent,
+        Segment
+    )
 
     with app.app_context():
         db.create_all()
