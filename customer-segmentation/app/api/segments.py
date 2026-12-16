@@ -91,6 +91,13 @@ def export_segment(segment_id):
     purpose = PURPOSES[channel]
 
     profiles = get_matching_profiles(segment.rule_json)
+
+    profiles = [
+        profile
+        for profile in profiles
+        if profile.age is not None and profile.age >= 18
+    ]
+
     latest_consent = (
         db.session.query(
             Consent.golden_id,
@@ -123,22 +130,6 @@ def export_segment(segment_id):
         for profile in profiles
         if profile.golden_id in consented_ids
     ]
-
-    
-
-    for profile in profiles:
-        latest_consent = (
-            Consent.query
-            .filter_by(
-                golden_id=profile.golden_id,
-                purpose=purpose
-            )
-            .order_by(Consent.changed_at.desc())
-            .first()
-        )
-
-        if latest_consent and latest_consent.granted:
-            eligible_profiles.append(profile)
 
     if not eligible_profiles:
         return jsonify({

@@ -1,6 +1,7 @@
 import uuid
 from datetime import date
 from app.database import db
+from sqlalchemy import Integer
 
 
 class GoldenProfile(db.Model):
@@ -15,7 +16,7 @@ class GoldenProfile(db.Model):
     mobile = db.Column(db.String(20), nullable=True)
     email = db.Column(db.String(255), nullable=True)
     name = db.Column(db.String(255), nullable=True)
-
+    age = db.Column(Integer, nullable=True)
     first_seen = db.Column(db.Date, nullable=True)
     last_seen = db.Column(db.Date, nullable=True)
 
@@ -42,6 +43,7 @@ class GoldenProfile(db.Model):
             "mobile": self.mobile,
             "email": self.email,
             "name": self.name,
+            "age": self.age,
             "first_seen": self.first_seen.isoformat() if self.first_seen else None,
             "last_seen": self.last_seen.isoformat() if self.last_seen else None,
             "total_spend_12m": str(self.total_spend_12m) if self.total_spend_12m is not None else None,
