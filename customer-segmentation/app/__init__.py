@@ -19,6 +19,7 @@ def create_app():
         IdentityLink,
         Consent,
         Segment,
+        SegmentExport,
         MergeAudit,
         ReviewQueue
     )
