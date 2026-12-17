@@ -3,6 +3,7 @@ from flask import Flask, jsonify
 
 from app.config import config_by_name
 from app.extensions import db
+from app.api import register_blueprints
 
 
 def create_app(config_name=None):
@@ -15,19 +16,17 @@ def create_app(config_name=None):
 
     db.init_app(app)
 
-    # importing models here so SQLAlchemy knows the tables exist
+# importing models so SQLAlchemy knows about all the tables
     from app import models  # noqa: F401
+
+# open all blueprint counters
+    register_blueprints(app)
 
     @app.route("/", methods=["GET"])
     def home():
         return jsonify({"service": "customer-identity", "status": "running"}), 200
 
-    @app.route("/api/v1/health", methods=["GET"])
-    def health():
-        # 200 = OK status code
-        return jsonify({"status": "ok"}), 200
-
     return app
 
 
-# APP FACTORY - a function that builds and returns the Flask app
+# APP FACTORY = a function that builds and returns the Flask app
