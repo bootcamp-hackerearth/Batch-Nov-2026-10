@@ -84,4 +84,55 @@ class IdentityLink(db.Model):
     def __repr__(self):
         return f"<IdentityLink {self.source_system}:{self.source_id} -> {self.golden_id}>"
 
+
+class Consent(db.Model):
+    # notes: one row = one consent change (a history, not just the latest value)
+    __tablename__ = "consent"
+
+    consent_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    golden_id = db.Column(
+        db.String(36),
+        db.ForeignKey("golden_profile.golden_id"),
+        nullable=False,
+    )
+    purpose = db.Column(db.String(30), nullable=False)
+    granted = db.Column(db.Boolean, nullable=False)
+    source = db.Column(db.String(20), nullable=False)
+    changed_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "purpose IN ('marketing_email', 'marketing_sms', 'marketing_whatsapp', 'analytics')",
+            name="ck_consent_purpose",
+        ),
+        CheckConstraint(
+            "source IN ('store', 'web', 'app', 'call_centre')",
+            name="ck_consent_source",
+        ),
+        db.Index("idx_consent_lookup", "golden_id", "purpose", "changed_at"),
+    )
+
+    def __repr__(self):
+        return f"<Consent {self.golden_id} {self.purpose}={self.granted}>"
+
+
+class Segment(db.Model):
+    # notes: a saved "recipe" for a group of customers
+    __tablename__ = "segment"
+
+    segment_id = db.Column(db.String(36), primary_key=True, default=new_uuid)
+    name = db.Column(db.String(150), nullable=False)
+    # db.JSON lets me store a Python dict and get a dict back
+    rule_json = db.Column(db.JSON, nullable=False)
+    owner = db.Column(db.String(100), nullable=True)
+    last_refreshed = db.Column(db.DateTime, nullable=True)
+    member_count = db.Column(db.Integer, nullable=False, default=0)
+
+    __table_args__ = (
+        CheckConstraint("member_count >= 0", name="ck_segment_member_count"),
+    )
+
+    def __repr__(self):
+        return f"<Segment {self.name}>"
+
 # one model = one table

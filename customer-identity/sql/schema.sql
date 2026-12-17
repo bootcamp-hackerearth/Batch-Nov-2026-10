@@ -48,3 +48,48 @@ CREATE TABLE IF NOT EXISTS identity_link (
     CONSTRAINT ck_identity_link_score
         CHECK (score >= 0 AND score <= 1)
 );
+
+
+-- ==============================================
+-- W4D3: consent (history of permission changes)
+-- ==============================================
+
+CREATE TABLE IF NOT EXISTS consent (
+    
+    consent_id  INT          NOT NULL AUTO_INCREMENT,
+    golden_id   CHAR(36)     NOT NULL,
+    purpose     VARCHAR(30)  NOT NULL,   -- marketing_email, marketing_sms, marketing_whatsapp, analytics
+    granted     TINYINT(1)   NOT NULL,   -- 1 = allowed, 0 = withdrawn
+    source      VARCHAR(20)  NOT NULL,   -- store, web, app, call_centre
+    changed_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (consent_id),
+
+    CONSTRAINT fk_consent_golden
+        FOREIGN KEY (golden_id) REFERENCES golden_profile (golden_id),
+    CONSTRAINT ck_consent_purpose
+        CHECK (purpose IN ('marketing_email', 'marketing_sms', 'marketing_whatsapp', 'analytics')),
+    CONSTRAINT ck_consent_source
+        CHECK (source IN ('store', 'web', 'app', 'call_centre')),
+
+    -- index: "latest consent for this person and purpose" will be searched a lot
+    INDEX idx_consent_lookup (golden_id, purpose, changed_at)
+);
+
+
+-- =======================================
+-- W4D3: segment (saved rule definitions)
+-- =======================================
+
+CREATE TABLE IF NOT EXISTS segment (
+    
+    segment_id      CHAR(36)     NOT NULL DEFAULT (UUID()),
+    name            VARCHAR(150) NOT NULL,
+    rule_json       JSON         NOT NULL,           -- the rule from F-07 (MySQL JSON, not JSONB)
+    owner           VARCHAR(100) NULL,
+    last_refreshed  DATETIME     NULL,               -- empty until the first refresh
+    member_count    INT          NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (segment_id),
+    CONSTRAINT ck_segment_member_count CHECK (member_count >= 0)
+);

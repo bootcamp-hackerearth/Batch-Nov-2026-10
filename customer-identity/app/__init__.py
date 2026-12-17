@@ -2,7 +2,7 @@ import os
 from flask import Flask, jsonify
 
 from app.config import config_by_name
-from app.extensions import db
+from app.extensions import db, cors
 from app.api import register_blueprints
 
 
@@ -16,10 +16,20 @@ def create_app(config_name=None):
 
     db.init_app(app)
 
-# importing models so SQLAlchemy knows about all the tables
+    # CORS only for /api/... routes, only for my listed websites, only the methods I use
+    cors.init_app(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config["CORS_ORIGINS"],
+                "methods": ["GET", "POST", "PUT", "DELETE"],
+            }
+        },
+    )
+
+    # importing models so SQLAlchemy knows about all the tables
     from app import models  # noqa: F401
 
-# open all blueprint counters
     register_blueprints(app)
 
     @app.route("/", methods=["GET"])
@@ -29,4 +39,4 @@ def create_app(config_name=None):
     return app
 
 
-# APP FACTORY = a function that builds and returns the Flask app
+# APP FACTORY = function that builds and returns the Flask app
