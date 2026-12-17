@@ -1,15 +1,12 @@
 from flask import Flask
-from app.database import db
+from config import Config
+from app.database import db, migrate
 
 
 def create_app(test_config=None):
     app = Flask(__name__)
 
-    app.config.update({
-        "SQLALCHEMY_DATABASE_URI": "mysql+pymysql://root:maxpayne@localhost/customer_segmentation",
-        "SQLALCHEMY_TRACK_MODIFICATIONS": False,
-        "SECRET_KEY": "your-secret-key"
-    })
+    app.config.from_object(Config)
 
     if test_config:
         app.config.update(test_config)
@@ -27,10 +24,11 @@ def create_app(test_config=None):
         ReviewQueue
     )
 
-    from app.api import api
-    app.register_blueprint(api, url_prefix="/api/v1")
+    migrate.init_app(app, db)
 
-    with app.app_context():
-        db.create_all()
+    # from app.api import api
+    # app.register_blueprint(api, url_prefix="/api/v1")
+    from app.api import api_bp
+    app.register_blueprint(api_bp, url_prefix="/api/v1")
 
     return app
