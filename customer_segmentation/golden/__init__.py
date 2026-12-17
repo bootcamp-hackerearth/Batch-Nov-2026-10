@@ -1,0 +1,1 @@
+"""Golden profile domain operations."""
