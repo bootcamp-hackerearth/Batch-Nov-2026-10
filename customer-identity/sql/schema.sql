@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS consent (
 -- =======================================
 
 CREATE TABLE IF NOT EXISTS segment (
-    
+
     segment_id      CHAR(36)     NOT NULL DEFAULT (UUID()),
     name            VARCHAR(150) NOT NULL,
     rule_json       JSON         NOT NULL,           -- the rule from F-07 (MySQL JSON, not JSONB)
@@ -92,4 +92,24 @@ CREATE TABLE IF NOT EXISTS segment (
 
     PRIMARY KEY (segment_id),
     CONSTRAINT ck_segment_member_count CHECK (member_count >= 0)
+);
+
+
+-- ==================================================
+-- W4D4: merge_audit (history of merges and unmerges)
+-- ==================================================
+
+CREATE TABLE IF NOT EXISTS merge_audit (
+
+    id            CHAR(36)     NOT NULL DEFAULT (UUID()),
+    action        VARCHAR(10)  NOT NULL,   -- merge or unmerge
+    
+    golden_id     CHAR(36)     NOT NULL,
+    source_refs   JSON         NOT NULL,   -- which source records were involved
+    performed_by  VARCHAR(100) NOT NULL,   -- 'system' or a user id
+    performed_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    CONSTRAINT ck_merge_audit_action CHECK (action IN ('merge', 'unmerge')),
+    INDEX idx_merge_audit_golden (golden_id)
 );

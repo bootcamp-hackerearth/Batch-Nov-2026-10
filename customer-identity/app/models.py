@@ -135,4 +135,26 @@ class Segment(db.Model):
     def __repr__(self):
         return f"<Segment {self.name}>"
 
+
+class MergeAudit(db.Model):
+    #the logbook - One row each time records are merged or unmerged.
+    __tablename__ = "merge_audit"
+
+    id = db.Column(db.String(36), primary_key=True, default=new_uuid)
+    action = db.Column(db.String(10), nullable=False)
+    golden_id = db.Column(db.String(36), nullable=False)
+ 
+    source_refs = db.Column(db.JSON, nullable=False)
+    performed_by = db.Column(db.String(100), nullable=False)
+    performed_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+
+    __table_args__ = (
+        CheckConstraint("action IN ('merge', 'unmerge')", name="ck_merge_audit_action"),
+        db.Index("idx_merge_audit_golden", "golden_id"),
+    )
+
+    def __repr__(self):
+        return f"<MergeAudit {self.action} {self.golden_id}>"
+    
+
 # one model = one table

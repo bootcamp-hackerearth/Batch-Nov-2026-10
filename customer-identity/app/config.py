@@ -16,6 +16,12 @@ class BaseConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     CORS_ORIGINS = get_cors_origins()
 
+    # matching rules
+    MATCH_AUTO_THRESHOLD = 0.90
+    MATCH_REVIEW_THRESHOLD = 0.70
+    NAME_SIM_MIN = 0.85
+    DEFAULT_COUNTRY_CODE = "+91"
+
 
 class DevelopmentConfig(BaseConfig):
     DEBUG = True
