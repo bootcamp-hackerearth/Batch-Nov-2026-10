@@ -56,3 +56,27 @@ def validate_segment_data(data):
         errors["rule_json"] = "rule_json must not be empty"
 
     return errors
+
+
+ALLOWED_DECISIONS = ("merge", "keep_separate")
+
+def validate_decision_data(data):
+    # body should look like {"decision": "merge", "reviewer": "priya"}
+    if not isinstance(data, dict):
+        return {"body": "request body must be a JSON object"}
+
+    errors = {}
+
+    decision = data.get("decision")
+    if decision is None:
+        errors["decision"] = "decision is required"
+    elif decision not in ALLOWED_DECISIONS:
+        errors["decision"] = "decision must be one of: " + ", ".join(ALLOWED_DECISIONS)
+
+    reviewer = data.get("reviewer")
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        errors["reviewer"] = "reviewer is required"
+    elif len(reviewer) > 100:
+        errors["reviewer"] = "reviewer must be 100 characters or fewer"
+
+    return errors

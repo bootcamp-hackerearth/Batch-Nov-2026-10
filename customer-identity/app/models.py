@@ -155,6 +155,51 @@ class MergeAudit(db.Model):
 
     def __repr__(self):
         return f"<MergeAudit {self.action} {self.golden_id}>"
+
+
+class ReviewQueue(db.Model):
+    __tablename__ = "review_queue"
+
+    review_id = db.Column(db.String(36), primary_key=True, default=new_uuid)
+    source_system_a = db.Column(db.String(20), nullable=False)   # the new record
+    source_id_a = db.Column(db.String(100), nullable=False)
+    source_system_b = db.Column(db.String(20), nullable=False)   # the existing record
+    source_id_b = db.Column(db.String(100), nullable=False)
+    score = db.Column(db.Numeric(4, 3), nullable=False)
+    status = db.Column(db.String(15), nullable=False, default="open")
+    created_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+    decided_by = db.Column(db.String(100), nullable=True)
+    decided_at = db.Column(db.DateTime, nullable=True)
+
+    __table_args__ = (
+        db.ForeignKeyConstraint(
+            ["source_system_a", "source_id_a"],
+            ["source_record.source_system", "source_record.source_id"],
+            name="fk_review_record_a",
+        ),
+        db.ForeignKeyConstraint(
+            ["source_system_b", "source_id_b"],
+            ["source_record.source_system", "source_record.source_id"],
+            name="fk_review_record_b",
+        ),
+        db.UniqueConstraint(
+            "source_system_a", "source_id_a", "source_system_b", "source_id_b",
+            name="uq_review_pair",
+        ),
+        CheckConstraint(
+            "status IN ('open', 'merged', 'kept_separate', 'auto_closed')",
+            name="ck_review_status",
+        ),
+        CheckConstraint("score >= 0 AND score <= 1", name="ck_review_score"),
+        CheckConstraint(
+            "NOT (source_system_a = source_system_b AND source_id_a = source_id_b)",
+            name="ck_review_not_same",
+        ),
+        db.Index("idx_review_status", "status"),
+    )
+
+    def __repr__(self):
+        return f"<ReviewQueue {self.review_id} {self.status}>"    
     
 
 # one model = one table

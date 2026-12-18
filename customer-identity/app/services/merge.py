@@ -1,0 +1,110 @@
+from datetime import datetime
+
+from sqlalchemy import and_, select, update
+
+from app.extensions import db
+from app.models import (
+    SourceRecord, IdentityLink, GoldenProfile, Consent, MergeAudit,
+)
+from app.utils.errors import ApiError
+
+
+def recalculate_golden(golden_id):
+    # rebuild the "best" values from ALL records linked to this profile
+    # Only mobile, email and name for now (spend/visits/category need sales data)
+    
+    records = db.session.scalars(
+        select(SourceRecord).join(
+            IdentityLink,
+            and_(
+                IdentityLink.source_system == SourceRecord.source_system,
+                IdentityLink.source_id == SourceRecord.source_id,
+            ),
+        ).where(IdentityLink.golden_id == golden_id)
+    ).all()
+    golden = db.session.get(GoldenProfile, golden_id)
+    if golden is None or not records:
+        return
+
+    def newest(rows):
+        # the record that was loaded most recently
+        return max(rows, key=lambda r: r.loaded_at or datetime.min)
+
+    # best mobile: the most recent one
+    with_mobile = [r for r in records if r.mobile_norm]
+    golden.mobile = newest(with_mobile).mobile_norm if with_mobile else None
+
+    # best email: verified ones first, then the most recent
+    with_email = [r for r in records if r.email_norm]
+    verified = [r for r in with_email if r.email_verified]
+    pool = verified or with_email
+    golden.email = newest(pool).email_norm if pool else None
+
+    # name: the most frequent one; if tied, the most recent
+    by_name = {}
+    for r in records:
+        if r.name_norm:
+            by_name.setdefault(r.name_norm, []).append(r)
+    if by_name:
+        golden.name = max(
+            by_name,
+            key=lambda n: (len(by_name[n]), max(r.loaded_at or datetime.min for r in by_name[n])),
+        )
+    else:
+        golden.name = None
+
+
+def merge_review_pair(review, reviewer):
+    # review.a = the NEW record, review.b = the EXISTING record
+    # The existing record's profile survives; the new one's profile is folded into it
+    # This function does NOT commit. The API commits once at the end (all-or-nothing)
+
+    link_new = db.session.get(IdentityLink, (review.source_system_a, review.source_id_a))
+    link_old = db.session.get(IdentityLink, (review.source_system_b, review.source_id_b))
+    if link_new is None or link_old is None:
+        raise ApiError("a record of this pair is no longer linked to a profile", 409)
+
+    keep_id = link_old.golden_id
+    drop_id = link_new.golden_id
+    if keep_id == drop_id:
+        return keep_id          # already the same person, nothing to move
+
+
+    # 1) move every link of the profile being dropped
+    moved_links = db.session.scalars(
+        select(IdentityLink).where(IdentityLink.golden_id == drop_id)
+    ).all()
+    refs = [
+        {"source_system": link.source_system, "source_id": link.source_id}
+        for link in moved_links
+    ]
+    for link in moved_links:
+        link.golden_id = keep_id
+
+    # the pair that was reviewed is recorded as a probabilistic match with its score
+    link_new.match_rule = "probabilistic"
+    link_new.score = review.score
+
+    # 2) move consent history too (otherwise deleting the profile would break the foreign key)
+    db.session.execute(
+        update(Consent).where(Consent.golden_id == drop_id).values(golden_id=keep_id)
+    )
+    db.session.flush()
+
+    # 3) the spare profile is now empty, so delete it
+    db.session.delete(db.session.get(GoldenProfile, drop_id))
+    db.session.flush()
+
+    # 4) rebuild the surviving profile and write the audit row
+    recalculate_golden(keep_id)
+    db.session.add(MergeAudit(
+        action="merge",
+        golden_id=keep_id,
+        source_refs=refs,
+        performed_by=reviewer,
+    ))
+    return keep_id
+
+
+# note: the "stapler". Joins two golden profiles into one and tidies the result 
+# W5D1 will add unmerge here and reuse recalculate_golden()

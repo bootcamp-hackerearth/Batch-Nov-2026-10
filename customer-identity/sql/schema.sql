@@ -113,3 +113,47 @@ CREATE TABLE IF NOT EXISTS merge_audit (
     CONSTRAINT ck_merge_audit_action CHECK (action IN ('merge', 'unmerge')),
     INDEX idx_merge_audit_golden (golden_id)
 );
+
+
+-- ====================================================================
+-- W4D5: review_queue (borderline matches waiting for a human decision)
+-- ====================================================================
+
+CREATE TABLE IF NOT EXISTS review_queue (
+
+    review_id        CHAR(36)     NOT NULL DEFAULT (UUID()),
+    -- notes: pair = the NEW record (a) and the EXISTING record it looks like (b)
+    source_system_a  VARCHAR(20)  NOT NULL,
+    source_id_a      VARCHAR(100) NOT NULL,
+    source_system_b  VARCHAR(20)  NOT NULL,
+    source_id_b      VARCHAR(100) NOT NULL,
+    score            DECIMAL(4,3) NOT NULL,
+    status           VARCHAR(15)  NOT NULL DEFAULT 'open',
+    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decided_by       VARCHAR(100) NULL,
+    decided_at       DATETIME     NULL,
+
+    PRIMARY KEY (review_id),
+
+    CONSTRAINT fk_review_record_a
+        FOREIGN KEY (source_system_a, source_id_a)
+        REFERENCES source_record (source_system, source_id),
+    CONSTRAINT fk_review_record_b
+        FOREIGN KEY (source_system_b, source_id_b)
+        REFERENCES source_record (source_system, source_id),
+
+    -- the same pair can't be queued twice
+    CONSTRAINT uq_review_pair
+        UNIQUE (source_system_a, source_id_a, source_system_b, source_id_b),
+   
+    CONSTRAINT ck_review_status
+        CHECK (status IN ('open', 'merged', 'kept_separate', 'auto_closed')),
+    CONSTRAINT ck_review_score
+        CHECK (score >= 0 AND score <= 1),
+   
+    -- a record can't be compared with itself
+    CONSTRAINT ck_review_not_same
+        CHECK (NOT (source_system_a = source_system_b AND source_id_a = source_id_b)),
+
+    INDEX idx_review_status (status)
+);

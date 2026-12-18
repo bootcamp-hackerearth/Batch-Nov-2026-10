@@ -6,7 +6,7 @@ from sqlalchemy import and_
 
 from app.extensions import db
 from app.models import (
-    SourceRecord, IdentityLink, GoldenProfile, MergeAudit, new_uuid,
+    SourceRecord, IdentityLink, GoldenProfile, MergeAudit, ReviewQueue, new_uuid,
 )
 
 
@@ -89,7 +89,7 @@ def save_and_link(cleaned):
     config = current_app.config
     key = (cleaned["source_system"], cleaned["source_id"])
 
-    # step 1: save the raw record (update it if we already have it)
+    # 1. save the raw record (update it if we already have it)
     record = db.session.get(SourceRecord, key)
     if record is None:
         record = SourceRecord(**cleaned)
@@ -104,12 +104,12 @@ def save_and_link(cleaned):
     if db.session.get(IdentityLink, key) is not None:
         return "reloaded"
 
-    # step 2: sure match first
+    # 2. sure match first
     match_link, match_rule = find_deterministic_match(record)
     score = 1.0
     outcome = "created"
 
-    # step 3: maybe match, only if there was no sure match
+    # 3. maybe match, only if there was no sure match
     if match_link is None:
         candidate, score, decision = find_probabilistic_match(
             record,
@@ -127,7 +127,16 @@ def save_and_link(cleaned):
                 candidate.source_system, candidate.source_id, score,
             )
 
-    # step 4a: nobody to join -> open a new master card
+            # put the pair in the review tray (a = new record, b = existing record)
+            db.session.add(ReviewQueue(
+                source_system_a=record.source_system,
+                source_id_a=record.source_id,
+                source_system_b=candidate.source_system,
+                source_id_b=candidate.source_id,
+                score=score,
+            ))
+
+    # 4a: nobody to join -> open a new master card
     if match_link is None:
         golden = GoldenProfile(
             golden_id=new_uuid(),
@@ -139,6 +148,7 @@ def save_and_link(cleaned):
         )
         db.session.add(golden)
         db.session.flush()
+
         # 'manual' = the record that started this profile (no other rule value fits)
         db.session.add(IdentityLink(
             golden_id=golden.golden_id,
@@ -149,9 +159,12 @@ def save_and_link(cleaned):
         ))
         return outcome
 
-    # step 4b: join the existing master card
+
+    #4b: join the existing master card
+
     golden = db.session.get(GoldenProfile, match_link.golden_id)
     # fill blanks only. the full "best value" recalculation comes with the merge service
+
     if not golden.mobile and record.mobile_norm:
         golden.mobile = record.mobile_norm
     if not golden.email and record.email_norm:
@@ -167,7 +180,8 @@ def save_and_link(cleaned):
         match_rule=match_rule,
         score=score,
     ))
-    # every merge is written to merge_audit (F-04)
+
+    # every merge is written to merge_audit
     db.session.add(MergeAudit(
         action="merge",
         golden_id=golden.golden_id,
