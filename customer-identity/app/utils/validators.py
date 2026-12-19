@@ -80,3 +80,41 @@ def validate_decision_data(data):
         errors["reviewer"] = "reviewer must be 100 characters or fewer"
 
     return errors
+
+
+SOURCE_SYSTEMS = ("pos", "ecom", "loyalty")
+
+
+def validate_unmerge_data(data):
+    # body: {"source_system": "ecom", "source_id": "E1", "reason": "different person"}
+    
+    if not isinstance(data, dict):
+        return {"body": "request body must be a JSON object"}
+
+    errors = {}
+
+    source_system = data.get("source_system")
+    if source_system is None:
+        errors["source_system"] = "source_system is required"
+    elif source_system not in SOURCE_SYSTEMS:
+        errors["source_system"] = "source_system must be one of: " + ", ".join(SOURCE_SYSTEMS)
+
+    source_id = data.get("source_id")
+    if not isinstance(source_id, str) or not source_id.strip():
+        errors["source_id"] = "source_id is required"
+
+    reason = data.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        errors["reason"] = "reason is required"
+    elif len(reason) > 255:
+        errors["reason"] = "reason must be 255 characters or fewer"
+
+
+    if "performed_by" in data:
+        performed_by = data["performed_by"]
+        if not isinstance(performed_by, str) or not performed_by.strip():
+            errors["performed_by"] = "performed_by must be a non-empty text"
+        elif len(performed_by) > 100:
+            errors["performed_by"] = "performed_by must be 100 characters or fewer"
+
+    return errors

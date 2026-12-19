@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import and_, select, update
+from sqlalchemy import and_, func, select, update
 
 from app.extensions import db
 from app.models import (
@@ -11,7 +11,7 @@ from app.utils.errors import ApiError
 
 def recalculate_golden(golden_id):
     # rebuild the "best" values from ALL records linked to this profile
-    # Only mobile, email and name for now (spend/visits/category need sales data)
+    # Only mobile, email and name for now (spend/visits/category need sales data).
     
     records = db.session.scalars(
         select(SourceRecord).join(
@@ -54,11 +54,9 @@ def recalculate_golden(golden_id):
         golden.name = None
 
 
+# "stapler" (merge)
 def merge_review_pair(review, reviewer):
     # review.a = the NEW record, review.b = the EXISTING record
-    # The existing record's profile survives; the new one's profile is folded into it
-    # This function does NOT commit. The API commits once at the end (all-or-nothing)
-
     link_new = db.session.get(IdentityLink, (review.source_system_a, review.source_id_a))
     link_old = db.session.get(IdentityLink, (review.source_system_b, review.source_id_b))
     if link_new is None or link_old is None:
@@ -106,5 +104,53 @@ def merge_review_pair(review, reviewer):
     return keep_id
 
 
+# "un-stapler" (unmerge)
+def unmerge_record(golden_id, source_system, source_id, reason, performed_by="system"):
+    # takes ONE source record out of a golden profile and gives it a new profile.
+
+    link = db.session.get(IdentityLink, (source_system, source_id))
+    # the record must exist AND belong to this very profile
+
+    if link is None or link.golden_id != golden_id:
+        raise ApiError("this source record is not linked to this golden profile", 404)
+
+    # aggregate query: how many records are linked to this profile?
+    link_count = db.session.scalar(
+        select(func.count()).select_from(IdentityLink).where(IdentityLink.golden_id == golden_id)
+    )
+    if link_count < 2:
+        raise ApiError("cannot unmerge: this is the only record linked to the profile", 422)
+
+    # 1) open a new, empty master card
+    record = db.session.get(SourceRecord, (source_system, source_id))
+    seen = (record.loaded_at or datetime.now()).date()
+    new_golden = GoldenProfile(first_seen=seen, last_seen=seen)
+    db.session.add(new_golden)
+    db.session.flush()              # this gives new_golden its id
+
+    # 2) move the record's link to the new card
+    link.golden_id = new_golden.golden_id
+    link.match_rule = "manual"
+    link.score = 1.0
+    db.session.flush()
+
+    # 3) rebuild both cards from the records they now have
+    recalculate_golden(golden_id)
+    recalculate_golden(new_golden.golden_id)
+
+    # 4) audit row 
+    db.session.add(MergeAudit(
+        action="unmerge",
+        golden_id=golden_id,
+        source_refs=[{
+            "source_system": source_system,
+            "source_id": source_id,
+            "reason": reason,
+            "new_golden_id": new_golden.golden_id,
+        }],
+        performed_by=performed_by,
+    ))
+    return new_golden.golden_id
+
+
 # note: the "stapler". Joins two golden profiles into one and tidies the result 
-# W5D1 will add unmerge here and reuse recalculate_golden()
