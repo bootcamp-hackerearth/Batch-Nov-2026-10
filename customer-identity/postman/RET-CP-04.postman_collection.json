@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "RET-CP-04 Customer Identity API",
-    "description": "Sprint 2 collection for the 7 endpoints in TDD Section 14. Run the folders in order. Before folders 3 and 4, set the collection variable goldenId (see the console message printed by request 0.1 and the API README). Each run creates its own data, so it can be repeated.",
+    "description": "Sprint 2 collection for the 7 endpoints in TDD Section 14 plus POST /api/v1/sales. Run in stages: folders 0, 1, 2 first; then set goldenId; then folders 3 to 7. Before folders 3 and 4, set the collection variable goldenId (see the console message printed by request 0.1 and the API README). Each run creates its own data, so it can be repeated.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -27,6 +27,10 @@
     },
     {
       "key": "segmentId",
+      "value": ""
+    },
+    {
+      "key": "recentDate",
       "value": ""
     }
   ],
@@ -1232,6 +1236,291 @@
                 "exec": [
                   "pm.test(\"Status is 422\", function () { pm.response.to.have.status(422); });",
                   "pm.test(\"Response has an error message\", function () { pm.expect(pm.response.json()).to.have.property(\"error\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Sales and automatic merge",
+      "item": [
+        {
+          "name": "7.1 Load sales BEFORE the records exist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_system\": \"pos\", \"source_id\": \"D{{run}}-P5\", \"category\": \"Apparel\", \"amount\": 3000, \"sold_at\": \"{{recentDate}}\"}\n{\"source_system\": \"ecom\", \"source_id\": \"D{{run}}-E5\", \"category\": \"Apparel\", \"amount\": 3000, \"sold_at\": \"{{recentDate}}\"}\n{\"source_system\": \"ecom\", \"source_id\": \"D{{run}}-E5\", \"category\": \"Grocery\", \"amount\": 4000, \"sold_at\": \"{{recentDate}}\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"recentDate\", new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 19));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const b = pm.response.json();",
+                  "pm.test(\"3 sales loaded, no profile to update yet\", function () { pm.expect(b.loaded).to.eql(3); pm.expect(b.rejected).to.eql(0); pm.expect(b.profiles_updated).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.2 pos: Meera (same address as the ecom record below)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ingest/pos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ingest",
+                "pos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\": \"D{{run}}-P5\", \"mobile\": \"98{{run}}05\", \"name\": \"Meera Das\", \"postcode\": \"{{run}}5\", \"address_line\": \"9 Hill Rd\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"1 record loaded\", function () { pm.expect(pm.response.json().loaded).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.3 ecom: Meera (score 0.92, merged automatically)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ingest/ecom",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ingest",
+                "ecom"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\": \"D{{run}}-E5\", \"phone\": \"98{{run}}06\", \"name\": \"Meera Das\", \"postcode\": \"{{run}}5\", \"address_line\": \"9 Hill Rd\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "description": "Both records now share one golden profile. Check in MySQL: SELECT source_id, golden_id, match_rule, score FROM identity_link WHERE source_id IN ('D<run id>-P5', 'D<run id>-E5'); -> same golden_id, ecom rule probabilistic, score 0.920."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"1 record loaded\", function () { pm.expect(pm.response.json().loaded).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.4 Load a sale for an existing customer (Asha)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_system\": \"pos\", \"source_id\": \"D{{run}}-P1\", \"category\": \"Apparel\", \"amount\": 4500, \"sold_at\": \"{{recentDate}}\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const b = pm.response.json();",
+                  "pm.test(\"sale loaded and Asha's profile recalculated\", function () { pm.expect(b.loaded).to.eql(1); pm.expect(b.profiles_updated).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.5 The same sale again is rejected as a duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_system\": \"pos\", \"source_id\": \"D{{run}}-P1\", \"category\": \"Apparel\", \"amount\": 4500, \"sold_at\": \"{{recentDate}}\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const b = pm.response.json();",
+                  "pm.test(\"rejected as duplicate\", function () { pm.expect(b.loaded).to.eql(0); pm.expect(b.reasons[0].reason).to.eql(\"duplicate sale\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.6 A negative amount is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_system\": \"pos\", \"source_id\": \"D{{run}}-P1\", \"category\": \"Apparel\", \"amount\": -5, \"sold_at\": \"{{recentDate}}\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const b = pm.response.json();",
+                  "pm.test(\"rejected as invalid amount\", function () { pm.expect(b.loaded).to.eql(0); pm.expect(b.rejected).to.eql(1); pm.expect(b.reasons[0].reason).to.eql(\"invalid amount\"); });"
                 ]
               }
             }

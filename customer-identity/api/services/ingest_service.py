@@ -64,7 +64,7 @@ def _ingest_one(record: SourceRecord, now, performed_by: str) -> Optional[str]:
         return "matches more than one golden profile (manual merge needed)"
 
     db.session.add(SourceRecordModel.from_record(record))
-    db.session.flush()                      # the record must exist before its link
+    db.session.flush()                     
 
     if not golden_ids:
         new_golden_id = _create_profile(record, now)

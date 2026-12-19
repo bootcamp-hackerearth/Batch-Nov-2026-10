@@ -30,7 +30,6 @@ Copy `.env.example` to `.env` and fill in the values. `.env` is never committed.
 | `DATABASE_URL` | Real database, for example `mysql+pymysql://user:password@localhost:3306/retail_cp04` |
 | `TEST_DATABASE_URL` | Test database. Its name must end with `_test`; the tests wipe it |
 | `SECRET_KEY` | Flask secret key. Generate one: `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `API_KEY` | Reserved, not used yet |
 | `EXPORT_DIR` | Optional. Where export CSV files are written (default: `exports/`) |
 
 Create the tables with the migrations (see section 6), then start the server:
@@ -44,7 +43,7 @@ Check it is up: http://127.0.0.1:5000/api/v1/health returns `{"status": "ok"}`.
 
 ## 2. Endpoints
 
-Base URL `http://127.0.0.1:5000`. All bodies are JSON except ingest (NDJSON). Errors always look like `{"error": "message"}`.
+Base URL `http://127.0.0.1:5000`. All bodies are JSON except ingest and sales (NDJSON). Endpoints 1 to 7 are the ones in TDD Section 14; endpoint 8 is an addition (see section 8). Errors always look like `{"error": "message"}`.
 
 | # | Method and path | Purpose | Success | Errors |
 |---|---|---|---|---|
@@ -55,6 +54,7 @@ Base URL `http://127.0.0.1:5000`. All bodies are JSON except ingest (NDJSON). Er
 | 5 | `PUT /api/v1/consent/{golden_id}` | Change a consent flag | 200 `{consent}` | 404 unknown profile, 422 unknown purpose |
 | 6 | `POST /api/v1/segments` | Create a segment | 201 `{segment_id, member_count, samples}` | 422 invalid rule |
 | 7 | `POST /api/v1/segments/{id}/export` | Export membership to marketing | 202 `{export_id, count}` | 404, 422 consent filter removes everyone |
+| 8 | `POST /api/v1/sales` | Load purchases (addition beyond the TDD) | 200 `{loaded, rejected, reasons, profiles_updated}` | none (bad rows are listed in `reasons`) |
 
 An extra `GET /api/v1/health` only proves the app is running.
 
@@ -114,6 +114,21 @@ Rejected with 422: unknown fields or operators, and sensitive attributes such as
 
 Body: `{"channel": "email" | "sms" | "whatsapp"}`. Only members who currently have consent for that channel are exported. The file `exports/<export_id>.csv` has exactly two columns, `golden_id` and `channel` (R-06). 422 if nobody is left or the segment is empty.
 
+### 2.7 Sales (addition beyond the TDD)
+
+Body: NDJSON, one sale per line (`Content-Type: application/x-ndjson`):
+
+```json
+{"source_system": "pos", "source_id": "P-1001", "category": "Apparel", "amount": 4500, "sold_at": "2026-12-01T10:30:00"}
+```
+
+- `source_system` is `pos`, `ecom` or `loyalty`. `source_id` is the id of the source record the purchase belongs to.
+- `amount` is a number of 0 or more (stored with 2 decimals). `sold_at` is an ISO date or date-time, not in the future.
+- Sales can be loaded **before** their source record exists. This is what lets probabilistic matching see the spend pattern when the record arrives (spend per category is compared by cosine similarity, 20% of the score).
+- Sales for records that are already linked recalculate their golden profiles (total spend and visits over the last 365 days, favourite category). `profiles_updated` says how many.
+- An identical sale (same record, category, amount and time) is rejected as `duplicate sale`, so a file can be re-sent safely. Other reasons: `unknown source_system`, `invalid source_id`, `invalid category`, `invalid amount`, `invalid sold_at`, `sold_at is in the future`.
+- Loading sales does not re-score pairs that were already ingested.
+
 ## 3. Database
 
 Tables from TDD Section 13: `source_record`, `identity_link`, `golden_profile`, `consent`, `segment`, `merge_audit`. Added by this project (not in the TDD): `review_queue`, `sale`, `segment_member`. Added columns: `source_record.address_line`, `source_record.date_of_birth`, `consent.id`.
@@ -130,7 +145,7 @@ Type mapping from the TDD's PostgreSQL types: UUID to `CHAR(36)`, JSONB to `JSON
 python -m pytest -q
 ```
 
-Sprint 1 unit tests need no database. The API tests (`tests/test_api_*.py`) use `TEST_DATABASE_URL`; they are skipped if it is missing, and the run stops if it points at the real database.
+All tests are API-level (`tests/test_api_*.py`) and run against `TEST_DATABASE_URL`. They are skipped if it is missing, and the run stops if it points at the real database.
 
 ## 6. Migrations (Flask-Migrate)
 
@@ -143,11 +158,11 @@ After changing a model: `flask --app api db migrate -m "describe the change"`, r
 
 ## 7. Postman
 
-Import `postman/RET-CP-04.postman_collection.json`. Run the folders in order. Request 0.1 creates a new run id, so the collection can be run repeatedly. Folders 3 and 4 need the collection variable `goldenId`: run this in MySQL with the run id printed in the Postman console and paste the result:
+Import `postman/RET-CP-04.postman_collection.json`. Each run creates its own data, so it can be repeated. Run it in stages:
 
-```sql
-SELECT golden_id FROM identity_link WHERE source_system = 'pos' AND source_id = 'D990128-P1';
-```
+1. Run folders 0, 1 and 2. Request 0.1 creates a new run id (shown in the `run` collection variable and the Postman console).
+2. In MySQL, run `SELECT golden_id FROM identity_link WHERE source_system = 'pos' AND source_id = 'D<run id>-P1';` and paste the result into the collection variable `goldenId`.
+3. Run folders 3, 4, 5, 6 and 7 (not folder 0, so the run id stays the same). Folder 7 shows sales loaded before the records and an automatic merge.
 
 ## 8. Design decisions and assumptions
 
@@ -160,6 +175,7 @@ Choices not fixed by the BRD/TDD, to be confirmed with the mentor:
 5. A marketing consent withdrawal removes the customer from all segments, not only the channel withdrawn.
 6. Consent is stored as one row per purpose per change; the latest row wins, ties go to the later row.
 7. `review_queue` (probable matches), `sale` (purchases, no foreign key so sales can arrive before their record) and `segment_member` (segment members, cascade delete) are extra tables.
+7a. `POST /api/v1/sales` is an extra endpoint, because the TDD gives no source for the sales that F-05 and F-03 need. The BRD says capabilities outside its scope need an approved change request, so this is listed for the mentor to confirm.
 8. A record with no match gets a link with rule `manual`, score 1.0.
 9. Re-sending the same record is rejected as `already loaded`. A record that would join two golden profiles by email or mobile is rejected for a manual merge.
 10. The review queue `fields` and the response shape of ingest (`rejected` is a count) are interpretations of the TDD.
@@ -175,7 +191,7 @@ Choices not fixed by the BRD/TDD, to be confirmed with the mentor:
 - A shared family mobile can merge two different people (R-02 allows an equal mobile alone).
 - After an unmerge, a later ingest could link the same record again. There is no "do not re-merge" memory.
 - The 30-day auto-close of review items exists in Sprint 1 but is not scheduled.
-- Golden profile spend, visits and favourite category are recalculated only on merge or unmerge, not when new sales arrive.
+- Golden profile spend, visits and favourite category are recalculated on merge, unmerge and when sales are loaded for a linked record. Pairs already ingested are not re-scored when sales arrive later.
 - Postcode matching and segment building load data in memory; this will not scale to the 10 million customer target without changes.
 - There is no authentication or role-based access yet.
 
@@ -187,7 +203,7 @@ Choices not fixed by the BRD/TDD, to be confirmed with the mentor:
 | BR-02 | Marketing use of customer data must respect recorded consent | T-06, T-07, T-08, R-05 (`test_api_T05_T06.py`, `test_api_T07_T08.py`) | Passed |
 | BR-03 | Segment membership must be refreshed on a defined schedule | `test_api_refresh.py` and `refresh_segments.py` | Passed |
 
-Sprint 1 unit tests (`tests/test_T01.py` to `tests/test_T08.py`) cover the same rules as pure functions.
+`tests/test_api_sales.py` covers the sales endpoint.
 
 ## 11. Open questions for the mentor
 
@@ -200,3 +216,4 @@ Sprint 1 unit tests (`tests/test_T01.py` to `tests/test_T08.py`) cover the same 
 7. What should the review queue `fields` contain, and how is a reviewer identified?
 8. Should the unmerged profile inherit consent, and should consent histories combine on a merge?
 9. Is the CSV export enough, or should it call a marketing system? Is a scheduled script acceptable for the nightly refresh?
+10. Is the extra `POST /api/v1/sales` endpoint acceptable as a change to the TDD scope, and where do real sales come from?

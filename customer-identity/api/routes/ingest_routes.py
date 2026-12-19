@@ -30,7 +30,7 @@ def parse_ndjson(text: str):
 @ingest_bp.post("/ingest/<source>")
 def ingest(source):
     if source not in SOURCE_FIELDS:
-        return jsonify({"error": f"unknown source '{source}'"}), 400      # TDD: 400
+        return jsonify({"error": f"unknown source '{source}'"}), 400     
     rows, bad_lines = parse_ndjson(request.get_data(as_text=True))
     result = ingest_records(source, rows, now_ist())
     result["rejected"] += len(bad_lines)
