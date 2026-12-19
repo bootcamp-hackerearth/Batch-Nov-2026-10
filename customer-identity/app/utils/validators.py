@@ -118,3 +118,22 @@ def validate_unmerge_data(data):
             errors["performed_by"] = "performed_by must be 100 characters or fewer"
 
     return errors
+
+
+ALLOWED_CHANNELS = ("email", "sms", "whatsapp")
+
+
+def validate_export_data(data):
+    # body should look like {"channel": "email"}
+    if not isinstance(data, dict):
+        return {"body": "request body must be a JSON object"}
+
+    errors = {}
+
+    channel = data.get("channel")
+    if channel is None:
+        errors["channel"] = "channel is required"
+    elif channel not in ALLOWED_CHANNELS:
+        errors["channel"] = "channel must be one of: " + ", ".join(ALLOWED_CHANNELS)
+
+    return errors
