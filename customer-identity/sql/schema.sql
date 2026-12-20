@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS source_record (
     INDEX idx_source_record_postcode (postcode)
 );
 
--- W4D2: one row per real customer
+-- W4D2 (+ W5D4: age_band): one row per real customer
 CREATE TABLE IF NOT EXISTS golden_profile (
     golden_id          CHAR(36)      NOT NULL DEFAULT (UUID()),
     mobile             VARCHAR(16)   NULL,
@@ -30,7 +30,10 @@ CREATE TABLE IF NOT EXISTS golden_profile (
     total_spend_12m    DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     visits_12m         INT           NOT NULL DEFAULT 0,
     favourite_category VARCHAR(100)  NULL,
-    PRIMARY KEY (golden_id)
+    age_band           VARCHAR(10)   NULL,       -- W5D4: band only, never the date of birth (R-07)
+    PRIMARY KEY (golden_id),
+    CONSTRAINT ck_golden_age_band
+        CHECK (age_band IS NULL OR age_band IN ('under_18', '18_24', '25_34', '35_44', '45_54', '55_plus'))
 );
 
 -- W4D2: which source record belongs to which golden profile

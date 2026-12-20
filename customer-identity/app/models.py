@@ -44,6 +44,21 @@ class GoldenProfile(db.Model):
     total_spend_12m = db.Column(db.Numeric(12, 2), nullable=False, default=0)
     visits_12m = db.Column(db.Integer, nullable=False, default=0)
     favourite_category = db.Column(db.String(100), nullable=True)
+    
+
+    # W5D4: age BAND only (never the date of birth). Used by rule R-07: under 18 = no marketing.
+    age_band = db.Column(db.String(10), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "age_band IS NULL OR age_band IN ('under_18', '18_24', '25_34', '35_44', '45_54', '55_plus')",
+            name="ck_golden_age_band",
+        ),
+    )
+
+    def __repr__(self):
+        return f"<GoldenProfile {self.golden_id}>"
+
 
     def __repr__(self):
         return f"<GoldenProfile {self.golden_id}>"

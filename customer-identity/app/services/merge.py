@@ -9,6 +9,13 @@ from app.models import (
 from app.utils.errors import ApiError
 
 
+def safer_age_band(first, second):
+    # safety rule: if EITHER profile is a minor, the combined profile stays "under_18"
+    if "under_18" in (first, second):
+        return "under_18"
+    return first or second
+
+
 def recalculate_golden(golden_id):
     # rebuild the "best" values from ALL records linked to this profile
     # Only mobile, email and name for now (spend/visits/category need sales data).
@@ -89,8 +96,11 @@ def merge_review_pair(review, reviewer):
     )
     db.session.flush()
 
-    # 3) the spare profile is now empty, so delete it
-    db.session.delete(db.session.get(GoldenProfile, drop_id))
+    # 3) the spare profile is now empty, so delete it (but first keep the safer age band)
+    keep_profile = db.session.get(GoldenProfile, keep_id)
+    drop_profile = db.session.get(GoldenProfile, drop_id)
+    keep_profile.age_band = safer_age_band(keep_profile.age_band, drop_profile.age_band)
+    db.session.delete(drop_profile)
     db.session.flush()
 
     # 4) rebuild the surviving profile and write the audit row
@@ -124,7 +134,12 @@ def unmerge_record(golden_id, source_system, source_id, reason, performed_by="sy
     # 1) open a new, empty master card
     record = db.session.get(SourceRecord, (source_system, source_id))
     seen = (record.loaded_at or datetime.now()).date()
-    new_golden = GoldenProfile(first_seen=seen, last_seen=seen)
+
+    # the age band is copied to the new profile: we can't know which person it described,
+    # so the safe side wins
+    old_profile = db.session.get(GoldenProfile, golden_id)
+    new_golden = GoldenProfile(first_seen=seen, last_seen=seen, age_band=old_profile.age_band)
+    
     db.session.add(new_golden)
     db.session.flush()              # this gives new_golden its id
 

@@ -1,7 +1,7 @@
 import operator
 from datetime import date
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, or_
 from sqlalchemy.orm import aliased
 
 from app.extensions import db
@@ -34,6 +34,8 @@ SENSITIVE_FIELDS = (
     "date_of_birth", "dob", "birth_date",
 )
 
+# rule R-07: customers in this age band are in NO marketing segment
+UNDER_18 = "under_18"
 
 # ---------------------
 # 1) checking a recipe
@@ -148,8 +150,13 @@ def add_latest_consent(query, purpose, granted):
 
 def build_member_query(rule_json, *columns):
     # one condition after another is added to the query, which means AND
+
     columns = columns or (GoldenProfile,)
     query = select(*columns).select_from(GoldenProfile)
+    # rule R-07: under-18 customers are excluded from EVERY segment, count, sample and export
+    # An unknown age band (NULL) is treated as an adult for now
+    
+    query = query.where(or_(GoldenProfile.age_band.is_(None), GoldenProfile.age_band != UNDER_18))
 
     for condition in rule_json["all"]:
         field, op, value = condition["field"], condition["op"], condition["value"]
