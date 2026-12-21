@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "RET-CP-04 Customer Segmentation API (Sprint 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "review_id", "value": "REPLACE_WITH_REVIEW_ID" },
+    { "key": "golden_id", "value": "REPLACE_WITH_GOLDEN_ID" },
+    { "key": "segment_id", "value": "REPLACE_WITH_SEGMENT_ID" }
+  ],
+  "item": [
+    {
+      "name": "1. Ingest POS Records (NDJSON)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "text/plain" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"source_id\": \"POS-101\", \"mobile\": \"098765 43210\", \"email\": \"ananya@shop.in\", \"email_verified\": true, \"name\": \"Ananya Rao\", \"postcode\": \"560001\"}\n{\"source_id\": \"POS-102\", \"mobile\": \"9811111111\", \"name\": \"Rohan Mehta\", \"postcode\": \"560001\"}"
+        },
+        "url": "{{base_url}}/api/v1/ingest/pos"
+      }
+    },
+    {
+      "name": "2. Ingest E-commerce Records (NDJSON)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "text/plain" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"account_id\": \"ECOM-201\", \"email\": \"ananya@shop.in\", \"email_verified\": true, \"name\": \"A. Rao\", \"postcode\": \"560001\"}\n{\"account_id\": \"ECOM-202\", \"phone\": \"9822222222\", \"name\": \"Rohan Mehtaa\", \"postcode\": \"560001\"}"
+        },
+        "url": "{{base_url}}/api/v1/ingest/ecommerce"
+      }
+    },
+    {
+      "name": "3. Get Open Review Queue",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/review-queue"
+      }
+    },
+    {
+      "name": "4. Decide Review Queue Item",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"merge\",\n  \"reviewer\": \"analyst_01\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/review-queue/{{review_id}}/decision"
+      }
+    },
+    {
+      "name": "5. Unmerge Source Record from Golden Profile",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source_system\": \"ecommerce\",\n  \"source_id\": \"ECOM-201\",\n  \"reason\": \"Incorrect match\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/golden/{{golden_id}}/unmerge"
+      }
+    },
+    {
+      "name": "6. Update Customer Consent",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"purpose\": \"marketing_email\",\n  \"granted\": true,\n  \"source\": \"web\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/consent/{{golden_id}}"
+      }
+    },
+    {
+      "name": "7. Create Segment & Preview",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"High Spend Customers\",\n  \"owner\": \"analyst_01\",\n  \"rule_json\": {\n    \"logic\": \"AND\",\n    \"conditions\": [\n      {\n        \"field\": \"name\",\n        \"operator\": \"contains\",\n        \"value\": \"ananya\"\n      }\n    ]\n  }\n}"
+        },
+        "url": "{{base_url}}/api/v1/segments"
+      }
+    },
+    {
+      "name": "8. Export Segment (PII-Free CSV)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"email\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/segments/{{segment_id}}/export"
+      }
+    }
+  ]
+}
