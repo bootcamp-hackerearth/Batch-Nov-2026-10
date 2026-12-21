@@ -13,6 +13,7 @@ class SourceRecord(db.Model):
     email_verified = db.Column(db.Boolean, nullable=False, default=False)
     name_norm = db.Column(db.String(255), nullable=True)
     postcode = db.Column(db.String(20), nullable=True)
+    age = db.Column(db.Integer, nullable=True)
 
     loaded_at = db.Column(
         db.DateTime,
@@ -29,5 +30,6 @@ class SourceRecord(db.Model):
             "email_verified": self.email_verified,
             "name_norm": self.name_norm,
             "postcode": self.postcode,
+            "age": self.age,
             "loaded_at": self.loaded_at.isoformat() if self.loaded_at else None
         }

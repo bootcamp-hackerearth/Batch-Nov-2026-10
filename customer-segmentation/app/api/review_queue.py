@@ -20,13 +20,6 @@ def _record_key(ref):
 
 
 def apply_merge(review, reviewer):
-    """Link the new record to the existing record's golden profile.
-
-    Adds the identity link, recalculates the golden profile and writes a
-    'merge' row to merge_audit. Nothing is committed here; the caller commits.
-
-    Returns (error_message, http_status), or (None, None) on success.
-    """
     new_key = _record_key(review.pair["new_record"])
     existing_key = _record_key(review.pair["existing_record"])
 
@@ -81,11 +74,6 @@ def apply_merge(review, reviewer):
 
 
 def apply_keep_separate(review):
-    """Make sure the new record becomes its own golden profile.
-
-    Records sent to review have no identity link yet, so without this they
-    would never appear in any profile or segment.
-    """
     new_key = _record_key(review.pair["new_record"])
     new_record = db.session.get(SourceRecord, new_key)
 

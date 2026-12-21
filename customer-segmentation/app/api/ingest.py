@@ -17,6 +17,25 @@ from app.services.matching import match_records
 ALLOWED_SOURCES = {"pos", "ecommerce", "loyalty"}
 
 
+def parse_age(value):
+    if value is None or value == "":
+        return None
+
+    if isinstance(value, bool):
+        raise ValueError("age must be a whole number")
+
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value.strip())
+
+    if not isinstance(value, int):
+        raise ValueError("age must be a whole number")
+
+    if value < 0 or value > 120:
+        raise ValueError("age must be between 0 and 120")
+
+    return value
+
+
 def normalize_record(source, data):
     source_id = (
         data.get("source_id")
@@ -40,7 +59,9 @@ def normalize_record(source, data):
     if not isinstance(email_verified, bool):
         raise ValueError("email_verified must be true or false")
 
-    return SourceRecord(
+    age = parse_age(data.get("age"))
+
+    fields = dict(
         source_system=source,
         source_id=str(source_id),
         mobile_norm=mobile,
@@ -49,6 +70,12 @@ def normalize_record(source, data):
         name_norm=name,
         postcode=data.get("postcode")
     )
+
+    # Only overwrite a stored age when the file actually supplies one
+    if age is not None:
+        fields["age"] = age
+
+    return SourceRecord(**fields)
 
 
 def record_to_matching_dict(record):
@@ -67,6 +94,7 @@ def create_golden_profile(record):
         mobile=record.mobile_norm,
         email=record.email_norm,
         name=record.name_norm,
+        age=record.age,
         first_seen=date.today(),
         last_seen=date.today()
     )
@@ -192,6 +220,10 @@ def process_source_record(record):
                 best_result["match_rule"],
                 best_result["score"]
             )
+
+            # A newly linked record with an age updates the golden profile's age
+            if record.age is not None:
+                profile.age = record.age
 
             return "linked_to_existing_profile"
 

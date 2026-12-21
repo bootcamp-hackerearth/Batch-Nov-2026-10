@@ -113,6 +113,17 @@ def recalculate_profile(golden_id):
 
         profile.name = latest_name_record.name_norm
 
+    aged_records = [
+        record for record in records
+        if record.age is not None
+    ]
+
+    if aged_records:
+        profile.age = max(
+            aged_records,
+            key=lambda record: record.loaded_at
+        ).age
+
     loaded_dates = [
         record.loaded_at.date()
         for record in records
@@ -186,6 +197,7 @@ def unmerge_customer(golden_id):
             mobile=source_record.mobile_norm,
             email=source_record.email_norm,
             name=source_record.name_norm,
+            age=source_record.age,
             first_seen=source_record.loaded_at.date(),
             last_seen=source_record.loaded_at.date(),
             total_spend_12m=0,
