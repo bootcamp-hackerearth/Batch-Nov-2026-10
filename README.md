@@ -1,118 +1,54 @@
-# Customer Segmentation & Profiling – Sprint 2
+# Customer Segmentation & Profiling
 
-## Project Overview
-A Flask and MySQL-based REST API that combines customer records from POS, E-commerce and Loyalty systems into a single golden profile [with respect to sprint2]
+## Project Goal
+To combine duplicate customer records into unified profiles and create
+customer segments for targeted marketing while respecting consent.
 
-## Features
-- Customer data ingestion and normalisation
+## Key Functionalities
+- Customer data ingestion and normalization
 - Duplicate customer matching
 - Golden profile generation
-- Manual review and unmerge
-- Customer consent management
+- Merge and unmerge
+- Consent management
 - Customer segmentation
-- Consent-based marketing export
+- Segment refresh and export
 
-## Technologies Used
-- Python 3.13
+## Working Logic
+1. Load customer data from POS, E-commerce and Loyalty.
+2. Normalize customer names, emails and mobile numbers.
+3. Identify duplicate records using matching rules.
+4. Merge matched records into a golden profile.
+5. Filter customers based on consent and segment rules.
+6. Refresh segments and export eligible customers.
+
+## Matching Rules
+- Deterministic: Match verified email or mobile number.
+- Probabilistic: Match using name, address and purchase patterns.
+
+| Match Score | Decision |
+|-------------|----------|
+| >= 0.90 | Auto Merge |
+| 0.70 - 0.89 | Manual Review |
+| < 0.70 | No Match |
+
+## Segmentation Logic
+Customers are grouped based on:
+- Total spending
+- Purchase visits
+- Favourite category
+- Marketing consent
+
+Customers under 18 and those without required marketing consent
+are excluded from marketing segments.
+
+## Technology Used
+- Python
 - Flask
 - MySQL
-- SQLAlchemy
 - Pytest
-- Postman
 
-## Project Structure
-```text
-customer-segmentation/
-├── app/
-│   ├── api/
-│   ├── services/
-│   ├── utils/
-│   └── models.py
-├── migrations/
-├── sql/
-├── tests/
-├── postman/
-├── run.py
-├── requirements.txt
-└── .env.example
-```
+## Expected Outcome
+Unified customer profiles, reusable segments and consent-based
+marketing exports.
 
-## Installation and Setup
-
-### 1. Create a virtual environment
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-### 2. Install dependencies
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### 3. Configure environment
-```powershell
-Copy-Item .env.example .env
-```
-Update the database credentials and secret key in `.env`.
-
-### 4. Create the database
-Run in MySQL Workbench:
-```sql
-CREATE DATABASE customer_identity;
-```
-
-### 5. Create database tables
-```powershell
-flask db upgrade
-```
-
-### 6. Run the application
-```powershell
-python run.py
-```
-
-## API Base URL
-http://127.0.0.1:5000/api/v1
-
-## API Endpoints
-
-| Method | Endpoint | Function |
-|---|---|---|
-| GET | /health | Check API status |
-| POST | /ingest/{source} | Import customer data |
-| GET | /review-queue | View pending matches |
-| POST | /review-queue/{id}/decision | Review matches |
-| POST | /golden/{golden_id}/unmerge | Separate profiles |
-| PUT | /consent/{golden_id} | Manage consent |
-| POST | /segments | Create segments |
-| POST | /segments/{id}/export | Export eligible customers |
-
-## Application Workflow
-```text
-Customer Data
-      ↓
-Data Normalisation
-      ↓
-Customer Matching
-      ↓
-Golden Profile
-      ↓
-Consent Management
-      ↓
-Customer Segmentation
-      ↓
-Marketing Export
-```
-
-## Run Test Cases
-```powershell
-python -m pytest -v
-```
-
-## Business Rules
-- Never match customers by name alone.
-- Respect customer consent.
-- Exclude customers under 18 from segments.
-- Reject sensitive attributes.
-- Export only golden ID and channel.
+###### Pod 10- Capstone project
