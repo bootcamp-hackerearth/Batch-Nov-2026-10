@@ -19,7 +19,7 @@ def create_app(config_class=DevelopmentConfig):
     migrate.init_app(app, db)
     register_error_handlers(app)
 
-    from api import db_models  # noqa: F401  (loading this registers the tables)
+    from api import db_models  # (loading this registers the tables)
     from api.routes import register_blueprints
     register_blueprints(app)
 

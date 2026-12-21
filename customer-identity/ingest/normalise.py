@@ -112,7 +112,3 @@ def load_records(
     return records, rejected
 
 
-# def read_ndjson(path: str) -> List[dict]:
-#     # """Read a file with one JSON record per line (the API will send NDJSON)."""
-#     with open(path, encoding="utf-8") as f:
-#         return [json.loads(line) for line in f if line.strip()]
