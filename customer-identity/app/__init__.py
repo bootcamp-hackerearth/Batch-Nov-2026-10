@@ -1,8 +1,8 @@
 import os
 from flask import Flask, jsonify
 
-from app.config import config_by_name
-from app.extensions import db, cors
+from app.config import config_by_name, missing_settings
+from app.extensions import db, cors, migrate
 from app.api import register_blueprints
 from app.utils.errors import register_error_handlers
 
@@ -15,9 +15,19 @@ def create_app(config_name=None):
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_name])
 
-    db.init_app(app)
+    # refuse to start when a required setting is missing 
+    if config_name != "testing":
+        missing = missing_settings(app.config)
+        if missing:
+            raise RuntimeError(
+                "Missing setting(s) in .env: " + ", ".join(missing)
+                + ". Copy .env.example to .env and fill them in."
+            )
 
-    # CORS only for /api/... routes, only for my listed websites, only the methods I use
+    db.init_app(app)
+    migrate.init_app(app, db)  # connects Flask-Migrate to the app & db
+
+
     cors.init_app(
         app,
         resources={
@@ -28,11 +38,11 @@ def create_app(config_name=None):
         },
     )
 
-    # importing models so SQLAlchemy knows about all the tables
-    from app import models  # noqa: F401
+    # importing models
+    from app import models 
 
     register_blueprints(app)
-    register_error_handlers(app)     # all errors now come back as JSON
+    register_error_handlers(app)
 
     @app.route("/", methods=["GET"])
     def home():
