@@ -1,7 +1,7 @@
 # Customer Segmentation & Profiling – Sprint 2
 
 ## Project Overview
-A Flask and MySQL-based REST API that combines customer records from POS, E-commerce and Loyalty systems into a single golden profile.
+A Flask and MySQL-based REST API that combines customer records from POS, E-commerce and Loyalty systems into a single golden profile [with respect to sprint2]
 
 ## Features
 - Customer data ingestion and normalisation
