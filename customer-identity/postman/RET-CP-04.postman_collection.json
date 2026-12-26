@@ -1,0 +1,1127 @@
+{
+  "info": {
+    "name": "RET-CP-04 Customer segmentation & profiling API",
+    "description": "Sprint 2 collection: all 7 endpoints of TDD section 14 plus /health. Run folders 0-2, set goldenId (see README), then run folders 3-6.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1"
+    },
+    {
+      "key": "goldenId",
+      "value": ""
+    },
+    {
+      "key": "newGoldenId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "segmentId",
+      "value": ""
+    },
+    {
+      "key": "exportCount",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Health",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"service is ok\", function () { pm.expect(pm.response.json().status).to.eql(\"ok\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 - Ingest  (POST /ingest/{source})",
+      "item": [
+        {
+          "name": "Load POS records (2 good lines)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"2 loaded, 0 rejected\", function () { const j = pm.response.json(); pm.expect(j.loaded).to.eql(2); pm.expect(j.rejected).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ingest/pos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingest",
+                "pos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_id\": \"PM1\", \"name\": \"Meera Nair\", \"postcode\": \"695001\", \"mobile\": \"098765 43210\"}\n{\"source_id\": \"PM2\", \"name\": \"Meera Nairr\", \"postcode\": \"695001\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bad lines are rejected with reasons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"2 rejected, each with a reason\", function () { const j = pm.response.json(); pm.expect(j.loaded).to.eql(0); pm.expect(j.rejected).to.eql(2); pm.expect(j.reasons.length).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ingest/pos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingest",
+                "pos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "this is not json\n{\"source_id\": \"PM3\", \"mobile\": \"12345\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown source (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ingest/whatsapp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingest",
+                "whatsapp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_id\": \"1\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Review queue  (GET /review-queue, POST .../decision)",
+      "item": [
+        {
+          "name": "List the review queue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const items = pm.response.json();",
+                  "const item = items.find(function (i) { return i.pair.new.source_id === \"PM2\"; });",
+                  "pm.test(\"PM2 is waiting in the queue\", function () { pm.expect(item).to.not.be.undefined; });",
+                  "pm.test(\"item has id, pair, score, fields, created_at\", function () { pm.expect(item).to.have.all.keys(\"id\", \"pair\", \"score\", \"fields\", \"created_at\"); });",
+                  "if (item) { pm.collectionVariables.set(\"reviewId\", item.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review-queue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review-queue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Decision with a bad body (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"field errors are listed\", function () { const d = pm.response.json().details; pm.expect(d).to.have.property(\"decision\"); pm.expect(d).to.have.property(\"reviewer\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review-queue/{{reviewId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review-queue",
+                "{{reviewId}}",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"maybe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Decision on an unknown item (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review-queue/does-not-exist/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review-queue",
+                "does-not-exist",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"merge\",\n  \"reviewer\": \"viva\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Decision: merge (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"status is merged\", function () { pm.expect(pm.response.json().status).to.eql(\"merged\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review-queue/{{reviewId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review-queue",
+                "{{reviewId}}",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"merge\",\n  \"reviewer\": \"viva\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Decide the same item again (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review-queue/{{reviewId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review-queue",
+                "{{reviewId}}",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"keep_separate\",\n  \"reviewer\": \"viva\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Unmerge  (POST /golden/{id}/unmerge)   needs goldenId, see README",
+      "item": [
+        {
+          "name": "Unmerge PM2 from the profile (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"a new golden id is returned\", function () { pm.expect(pm.response.json().new_golden_id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"newGoldenId\", pm.response.json().new_golden_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/golden/{{goldenId}}/unmerge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "golden",
+                "{{goldenId}}",
+                "unmerge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_system\": \"pos\",\n  \"source_id\": \"PM2\",\n  \"reason\": \"collection demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unmerge the only link (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"message says it is the only record\", function () { pm.expect(pm.response.json().error).to.include(\"only\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/golden/{{newGoldenId}}/unmerge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "golden",
+                "{{newGoldenId}}",
+                "unmerge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_system\": \"pos\",\n  \"source_id\": \"PM2\",\n  \"reason\": \"collection demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown profile (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/golden/does-not-exist/unmerge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "golden",
+                "does-not-exist",
+                "unmerge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_system\": \"pos\",\n  \"source_id\": \"PM2\",\n  \"reason\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Missing fields (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"three field errors\", function () { pm.expect(Object.keys(pm.response.json().details).length).to.eql(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/golden/{{goldenId}}/unmerge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "golden",
+                "{{goldenId}}",
+                "unmerge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Consent  (PUT /consent/{id})",
+      "item": [
+        {
+          "name": "Grant marketing_email (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"email is true and all 4 purposes are listed\", function () { const c = pm.response.json().consent; pm.expect(c.marketing_email).to.eql(true); pm.expect(Object.keys(c).length).to.eql(4); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/consent/{{goldenId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consent",
+                "{{goldenId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"marketing_email\",\n  \"granted\": true,\n  \"source\": \"web\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown purpose (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"purpose error is listed\", function () { pm.expect(pm.response.json().details).to.have.property(\"purpose\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/consent/{{goldenId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consent",
+                "{{goldenId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"telepathy\",\n  \"granted\": true,\n  \"source\": \"web\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown profile (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/consent/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consent",
+                "does-not-exist"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"analytics\",\n  \"granted\": true,\n  \"source\": \"web\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Segments  (POST /segments)",
+      "item": [
+        {
+          "name": "Create a segment (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"has a segment id, a count and at most 5 samples\", function () { pm.expect(j.segment_id).to.be.a(\"string\"); pm.expect(j.member_count).to.be.at.least(1); pm.expect(j.samples.length).to.be.at.most(5); });",
+                  "pm.collectionVariables.set(\"segmentId\", j.segment_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Collection demo - email consenters\",\n  \"rule_json\": {\n    \"all\": [\n      {\n        \"field\": \"consent.marketing_email\",\n        \"op\": \"=\",\n        \"value\": true\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sensitive attribute is refused (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"message says sensitive\", function () { pm.expect(pm.response.json().details[\"all[0].field\"]).to.include(\"sensitive\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Targeting by religion\",\n  \"rule_json\": {\n    \"all\": [\n      {\n        \"field\": \"religion\",\n        \"op\": \"=\",\n        \"value\": \"x\"\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Missing name and rule (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"name and rule_json are reported\", function () { const d = pm.response.json().details; pm.expect(d).to.have.property(\"name\"); pm.expect(d).to.have.property(\"rule_json\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Export  (POST /segments/{id}/export)",
+      "item": [
+        {
+          "name": "Export on email (202)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 202\", function () { pm.response.to.have.status(202); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"has an export id and a count\", function () { pm.expect(j.export_id.length).to.eql(36); pm.expect(j.count).to.be.at.least(1); });",
+                  "pm.collectionVariables.set(\"exportCount\", j.count);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments/{{segmentId}}/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments",
+                "{{segmentId}}",
+                "export"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Export on whatsapp: nobody agreed (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments/{{segmentId}}/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments",
+                "{{segmentId}}",
+                "export"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"whatsapp\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Invalid channel (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"channel error is listed\", function () { pm.expect(pm.response.json().details).to.have.property(\"channel\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments/{{segmentId}}/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments",
+                "{{segmentId}}",
+                "export"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"fax\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown segment (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments/does-not-exist/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments",
+                "does-not-exist",
+                "export"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Customer withdraws email consent (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"email is now false\", function () { pm.expect(pm.response.json().consent.marketing_email).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/consent/{{goldenId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consent",
+                "{{goldenId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"marketing_email\",\n  \"granted\": false,\n  \"source\": \"call_centre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Export on email again: that customer is gone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"202, or 422 if nobody is left\", function () { pm.expect([202, 422]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 202) { pm.test(\"fewer people than before\", function () { pm.expect(pm.response.json().count).to.be.below(Number(pm.collectionVariables.get(\"exportCount\"))); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/segments/{{segmentId}}/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "segments",
+                "{{segmentId}}",
+                "export"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
