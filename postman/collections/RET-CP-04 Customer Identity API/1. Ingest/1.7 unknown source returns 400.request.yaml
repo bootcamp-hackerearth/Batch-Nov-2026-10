@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/ingest/web"
+method: POST
+headers:
+  Content-Type: application/x-ndjson
+body:
+  type: text
+  content: '{"id": "X1"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", function () { pm.response.to.have.status(400); });
+      pm.test("Response has an error message", function () { pm.expect(pm.response.json()).to.have.property("error"); });
+    language: text/javascript
+order: 7000

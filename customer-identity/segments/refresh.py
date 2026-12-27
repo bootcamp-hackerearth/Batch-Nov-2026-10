@@ -9,7 +9,6 @@ from segments.rules import evaluate_rule, validate_rule
 
 IST = timezone(timedelta(hours=5, minutes=30))   # India Standard Time
 REFRESH_HOUR = 3                                  # F-08: daily at 03:00 IST
-CONSENT_REMOVAL_HOURS = 24                        # R-04
 MARKETING_PURPOSES = {"marketing_email", "marketing_sms", "marketing_whatsapp"}
 
 
@@ -24,9 +23,6 @@ def last_scheduled_refresh(now: datetime) -> datetime:
     today_run = now.replace(hour=REFRESH_HOUR, minute=0, second=0, microsecond=0)
     return today_run if now >= today_run else today_run - timedelta(days=1)
 
-
-def next_scheduled_refresh(now: datetime) -> datetime:
-    return last_scheduled_refresh(now) + timedelta(days=1)
 
 
 def is_refresh_due(segment: Segment, now: datetime) -> bool:
@@ -83,5 +79,3 @@ def remove_withdrawn(memberships: Dict[UUID, List[UUID]], change: Consent) -> in
     return removed
 
 
-def within_24_hours(withdrawn_at: datetime, removed_at: datetime) -> bool:
-    return to_ist(removed_at) - to_ist(withdrawn_at) <= timedelta(hours=CONSENT_REMOVAL_HOURS)

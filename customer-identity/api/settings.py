@@ -8,7 +8,7 @@ import config
 class BaseConfig:
     SQLALCHEMY_DATABASE_URI = config.DATABASE_URL
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SECRET_KEY = config.SECRET_KEY   # moved to .env properly on W5D5
+    SECRET_KEY = config.SECRET_KEY  
     EXPORT_DIR = os.getenv("EXPORT_DIR", os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "exports"))
 

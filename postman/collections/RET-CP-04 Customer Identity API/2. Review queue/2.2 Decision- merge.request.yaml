@@ -1,0 +1,20 @@
+$kind: http-request
+name: "2.2 Decision: merge"
+url: "{{baseUrl}}/api/v1/review-queue/{{reviewItemId}}/decision"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "decision": "merge",
+      "reviewer": "analyst1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", function () { pm.response.to.have.status(200); });
+      pm.test("status is merged", function () { pm.expect(pm.response.json().status).to.eql("merged"); });
+    language: text/javascript
+order: 2000

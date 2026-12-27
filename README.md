@@ -125,3 +125,11 @@ Wrote automated acceptance tests (in pytest) for T-01 (mobile normalization), T-
 
 W5D4
 Wrote automated acceptance tests (in pytest or Postman) for T-05 (unmerge), T-06 (consent removal), T-07 (export filter), and T-08 (under-18 exclusion).
+
+W5D5
+Added Flask-Migrate migrations for all tables (verified from an empty database, both upgrade and downgrade), moved SECRET_KEY to .env, exported the Postman collection and wrote the API README (API_README.md).
+
+Additions after W5D5
+- Added refresh_segments.py, the nightly 03:00 IST segment refresh (F-08, BR-03).
+- Added POST /api/v1/sales, which loads purchases and recalculates the golden profiles of linked records.
+- Removed unused Sprint 1 functions, the Sprint 1 unit tests and the demo script; every rule is now tested through the API.

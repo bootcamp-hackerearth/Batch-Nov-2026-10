@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/sales"
+method: POST
+headers:
+  Content-Type: application/x-ndjson
+body:
+  type: text
+  content: '{"source_system": "pos", "source_id": "D{{run}}-P1", "category": "Apparel", "amount": -5, "sold_at": "{{recentDate}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", function () { pm.response.to.have.status(200); });
+      const b = pm.response.json();
+      pm.test("rejected as invalid amount", function () { pm.expect(b.loaded).to.eql(0); pm.expect(b.rejected).to.eql(1); pm.expect(b.reasons[0].reason).to.eql("invalid amount"); });
+    language: text/javascript
+order: 6000

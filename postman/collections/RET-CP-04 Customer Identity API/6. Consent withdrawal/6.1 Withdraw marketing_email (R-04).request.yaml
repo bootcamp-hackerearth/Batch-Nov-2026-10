@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/consent/{{goldenId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "purpose": "marketing_email",
+      "granted": false,
+      "source": "app"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", function () { pm.response.to.have.status(200); });
+      pm.test("marketing_email is false", function () { pm.expect(pm.response.json().consent.marketing_email).to.eql(false); });
+    language: text/javascript
+order: 1000

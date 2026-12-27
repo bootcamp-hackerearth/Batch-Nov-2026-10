@@ -1,0 +1,17 @@
+$kind: http-request
+name: "7.3 ecom: Meera (score 0.92, merged automatically)"
+description: "Both records now share one golden profile. Check in MySQL: SELECT source_id, golden_id, match_rule, score FROM identity_link WHERE source_id IN ('D<run id>-P5', 'D<run id>-E5'); -> same golden_id, ecom rule probabilistic, score 0.920."
+url: "{{baseUrl}}/api/v1/ingest/ecom"
+method: POST
+headers:
+  Content-Type: application/x-ndjson
+body:
+  type: text
+  content: '{"account_id": "D{{run}}-E5", "phone": "98{{run}}06", "name": "Meera Das", "postcode": "{{run}}5", "address_line": "9 Hill Rd"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", function () { pm.response.to.have.status(200); });
+      pm.test("1 record loaded", function () { pm.expect(pm.response.json().loaded).to.eql(1); });
+    language: text/javascript
+order: 3000

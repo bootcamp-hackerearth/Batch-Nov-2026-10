@@ -96,15 +96,6 @@ def decide_review(item: ReviewItem, decision: str, reviewer: str, now: datetime)
     return item
 
 
-# def auto_close_stale(items: List[ReviewItem], now: datetime) -> int:
-#     cutoff = now - timedelta(days=config.REVIEW_AUTO_CLOSE_DAYS)
-#     closed = 0
-#     for item in items:
-#         if item.status == "open" and item.created_at <= cutoff:
-#             item.status = "auto_closed"
-#             item.decided_by = "system"
-#             item.decided_at = now
-#             closed += 1
-#     return closed
+
 
 

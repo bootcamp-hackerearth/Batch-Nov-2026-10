@@ -1,0 +1,17 @@
+$kind: http-request
+name: "1.6 pos: invalid mobile is rejected (R-01)"
+url: "{{baseUrl}}/api/v1/ingest/pos"
+method: POST
+headers:
+  Content-Type: application/x-ndjson
+body:
+  type: text
+  content: '{"id": "D{{run}}-P3", "mobile": "12345", "name": "Bad Mobile", "postcode": "{{run}}2"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", function () { pm.response.to.have.status(200); });
+      const b = pm.response.json();
+      pm.test("rejected with a reason", function () { pm.expect(b.loaded).to.eql(0); pm.expect(b.rejected).to.eql(1); pm.expect(b.reasons[0].reason).to.eql("invalid mobile"); });
+    language: text/javascript
+order: 6000
