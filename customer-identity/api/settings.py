@@ -11,6 +11,7 @@ class BaseConfig:
     SECRET_KEY = config.SECRET_KEY  
     EXPORT_DIR = os.getenv("EXPORT_DIR", os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "exports"))
+    CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 
 
 class DevelopmentConfig(BaseConfig):

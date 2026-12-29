@@ -1,4 +1,5 @@
 from flask import jsonify
+from werkzeug.exceptions import HTTPException
 
 
 class ApiError(Exception):
@@ -26,3 +27,14 @@ def register_error_handlers(app):
     @app.errorhandler(ApiError)
     def handle_api_error(error):
         return jsonify({"error": error.message}), error.status_code
+
+    @app.errorhandler(HTTPException)
+    def handle_http_error(error):                 # unknown URL (404), wrong method (405), ...
+        return jsonify({"error": error.name}), error.code
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(error):
+        if app.testing:
+            raise error                           # let pytest show the real traceback
+        app.logger.exception("Unexpected error")
+        return jsonify({"error": "internal server error"}), 500

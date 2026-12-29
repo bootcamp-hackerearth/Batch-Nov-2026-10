@@ -133,3 +133,10 @@ Additions after W5D5
 - Added refresh_segments.py, the nightly 03:00 IST segment refresh (F-08, BR-03).
 - Added POST /api/v1/sales, which loads purchases and recalculates the golden profiles of linked records.
 - Removed unused Sprint 1 functions, the Sprint 1 unit tests and the demo script; every rule is now tested through the API.
+
+
+W6D1
+Built the base layout (header, nav, main, footer) for your Customer Segmentation & Profiling app using Bootstrap 5 and CSS variables.
+
+W6D2
+Added action buttons for POST /api/v1/ingest/{source} with a confirmation step and status message.
