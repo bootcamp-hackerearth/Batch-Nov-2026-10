@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d5c">
+  <title>Customer Segmentation &amp; Profiling | RET-CP-04</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="app-header">
+    <nav class="navbar navbar-expand-md navbar-dark app-navbar" aria-label="Main navigation">
+      <div class="container">
+        <a class="navbar-brand" href="#home">Customer Segmentation &amp; Profiling</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-navigation">
+          <ul class="navbar-nav ms-auto mb-2 mb-md-0">
+            <li class="nav-item"><a class="nav-link" href="#home" aria-current="page">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#ingest">Ingest</a></li>
+            <li class="nav-item"><a class="nav-link" href="#reviews">Review queue</a></li>
+            <li class="nav-item"><a class="nav-link" href="#profiles">Golden profiles</a></li>
+            <li class="nav-item"><a class="nav-link" href="#segments">Segments</a></li>
+            <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container py-4">
+    <div id="status-area" class="mb-3" role="status" aria-live="polite" aria-atomic="true"></div>
+    <section id="home" class="page-section mb-3">
+      <h1 class="h2">Customer Segmentation &amp; Profiling</h1>
+      <p class="mb-3">A unified workspace for customer records, identity review, golden profiles, and consent-aware audience segments.</p>
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">Ingest customer records</h2>
+              <p class="card-text">Load POS, e-commerce, or loyalty records. Identity matching runs after ingestion.</p>
+              <a class="btn btn-primary" href="#ingest">Go to ingestion</a>
+            </div>
+          </article>
+        </div>
+        <div class="col-12 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">Review possible matches</h2>
+              <p class="card-text">Resolve potential duplicate records with a clear accept or reject decision.</p>
+              <a class="btn btn-primary" href="#reviews">Open review queue</a>
+            </div>
+          </article>
+        </div>
+        <div class="col-12 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">Build customer audiences</h2>
+              <p class="card-text">Create reusable segments and export only eligible, consented members.</p>
+              <a class="btn btn-primary" href="#segments">Manage segments</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ingest" class="page-section mt-4">
+      <h2 class="h4">Ingest source records</h2>
+      <p class="small text-muted">Submit a JSON array to the Sprint 2 ingestion endpoint. The source selects the required record ID field.</p>
+      <div class="card">
+        <div class="card-body">
+          <form id="ingest-form" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="ingest-source">Source system</label>
+              <select id="ingest-source" class="form-select" required aria-describedby="ingest-source-error">
+                <option value="pos">Point of sale (POS)</option>
+                <option value="ecommerce">E-commerce</option>
+                <option value="loyalty">Loyalty</option>
+              </select>
+              <div id="ingest-source-error" class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="ingest-records">Records (JSON array)</label>
+              <textarea id="ingest-records" class="form-control code-input" rows="10" required aria-describedby="ingest-help ingest-records-error"></textarea>
+              <div id="ingest-help" class="form-text">Required record ID: <code id="source-id-hint">id</code>. Use the example or paste a JSON array.</div>
+              <div id="ingest-records-error" class="invalid-feedback"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button id="load-example" class="btn btn-outline-secondary" type="button">Load example</button>
+              <button class="btn btn-primary" type="submit">Validate and ingest</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews" class="page-section mt-4">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h4 mb-1">Review queue</h2>
+          <p class="small text-muted mb-0">Review potential matches before combining customer records.</p>
+        </div>
+        <button id="refresh-reviews" class="btn btn-outline-secondary" type="button">Refresh queue</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-12 col-lg-4">
+              <label class="form-label" for="review-search">Search review queue</label>
+              <input id="review-search" type="search" class="form-control" placeholder="Name, source, or record ID">
+            </div>
+            <div class="col-12 col-lg-8 text-lg-end"><span id="review-total" class="small text-muted">Loading review queue</span></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <caption class="visually-hidden">Potential customer identity matches waiting for review</caption>
+              <thead><tr><th scope="col">Potential match</th><th scope="col">Confidence</th><th scope="col">Submitted</th><th scope="col" class="text-end">Decision</th></tr></thead>
+              <tbody id="review-rows"><tr><td colspan="4">Loading review queue</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profiles" class="page-section mt-4">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h4 mb-1">Golden profiles</h2>
+          <p class="small text-muted mb-0">Unified profiles linked to source-system records.</p>
+        </div>
+        <button id="refresh-profiles" class="btn btn-outline-secondary" type="button">Refresh profiles</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-12 col-lg-4">
+              <label class="form-label" for="profile-search">Search profiles</label>
+              <input id="profile-search" type="search" class="form-control" placeholder="Name, email, or profile ID">
+            </div>
+            <div class="col-12 col-lg-8 text-lg-end"><span id="profile-total" class="small text-muted">Loading profiles</span></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <caption class="visually-hidden">Golden customer profiles and 12-month activity</caption>
+              <thead><tr><th scope="col">Customer</th><th scope="col">Profile ID</th><th scope="col" class="text-end">12-month spend</th><th scope="col" class="text-end">Visits</th><th scope="col">Age band</th><th scope="col" class="text-end">Sources</th></tr></thead>
+              <tbody id="profile-rows"><tr><td colspan="6">Loading profiles</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="segments" class="page-section mt-4">
+      <h2 class="h4">Segments</h2>
+      <p class="small text-muted">All rules must match. Export eligibility and consent are enforced by the API.</p>
+      <div class="card mb-3">
+        <div class="card-body">
+          <h3 class="h5 card-title">Create a segment</h3>
+          <form id="segment-form" novalidate>
+            <div class="row g-3">
+              <div class="col-12 col-lg-4">
+                <label class="form-label" for="segment-name">Segment name</label>
+                <input id="segment-name" class="form-control" minlength="3" maxlength="120" pattern="[A-Za-z0-9][A-Za-z0-9 _.-]*" required aria-describedby="segment-name-error">
+                <div id="segment-name-error" class="invalid-feedback"></div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <label class="form-label" for="segment-owner">Owner</label>
+                <input id="segment-owner" class="form-control" maxlength="60" value="analyst">
+              </div>
+              <div class="col-12">
+                <h3 class="h5">Audience rules</h3>
+                <p class="small text-muted">Every rule is combined using AND.</p>
+                <div id="rule-list"></div>
+                <button id="add-rule" class="btn btn-outline-secondary mt-2" type="button">Add rule</button>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-primary" type="submit">Create segment</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <h3 class="h5 mt-4">Saved segments</h3>
+      <div id="segment-list" class="row g-3"><div class="col-12">Loading segments</div></div>
+    </section>
+
+    <section id="dashboard" class="page-section mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h2 class="h4 mb-1">Dashboard</h2>
+          <p class="small text-muted mb-0">Live counts provided by the RET-CP-04 API.</p>
+        </div>
+        <button id="theme-toggle" class="btn btn-outline-secondary" type="button" aria-pressed="false">Enable dark theme</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card h-100"><div class="card-body"><div id="profile-count" class="display-6 dashboard-number">—</div><small class="text-muted">Golden profiles</small></div></article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card h-100"><div class="card-body"><div id="review-count" class="display-6 dashboard-number">—</div><small class="text-muted">Open reviews</small></div></article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card h-100"><div class="card-body"><div id="segment-count" class="display-6 dashboard-number">—</div><small class="text-muted">Saved segments</small></div></article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card h-100"><div class="card-body"><div id="api-status" class="h4 dashboard-number">Checking</div><small class="text-muted">API connection</small></div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-auto app-footer">
+    <div class="container d-flex flex-wrap justify-content-between gap-2 py-3 small">
+      <span>RET-CP-04 · Customer Segmentation &amp; Profiling</span>
+      <span>Web client</span>
+    </div>
+  </footer>
+
+  <div class="modal fade" id="confirmation-modal" tabindex="-1" aria-labelledby="confirmation-title" aria-describedby="confirmation-body" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="confirmation-title">Confirm this action?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="confirmation-body"></div>
+        <div class="modal-footer justify-content-between">
+          <button id="confirmation-cancel" type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="confirmation-accept" type="button" class="btn btn-primary">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
