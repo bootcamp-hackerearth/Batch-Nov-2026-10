@@ -111,3 +111,26 @@ a {
   --bs-btn-disabled-bg: var(--color-brand);
   --bs-btn-disabled-border-color: var(--color-brand);
 }
+
+
+/* Tables */
+.table {
+  --bs-table-color: var(--color-text);
+  --bs-table-bg: var(--color-surface);
+  --bs-table-border-color: var(--color-border);
+}
+
+.table thead th {
+  background-color: var(--color-footer-bg);
+  color: var(--color-text);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair-line {
+  display: block;
+}

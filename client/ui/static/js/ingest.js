@@ -13,10 +13,14 @@ const SAMPLES = {
       store: "Kochi-01", postcode: `${r}1`, email_verified: true },
     { id: `W6-${r}-P2`, mobile: `97${r}02`, name: "Ravi Menon", store: "Calicut-01", postcode: `${r}2` },
     { id: `W6-${r}-P3`, mobile: "12345", name: "Bad Mobile", postcode: `${r}4` },   // invalid on purpose
+    { id: `W6-${r}-P4`, mobile: `97${r}05`, name: "Priya Menon", store: "Kochi-02",
+      postcode: `${r}5`, address_line: "5 Park Lane" },
   ],
   ecom: (r) => [
     { account_id: `W6-${r}-E1`, phone: `97${r}03`, email: `asha${r}@example.com`,
       name: "Asha K Nair", postcode: `${r}9`, email_verified: true },
+    { account_id: `W6-${r}-E2`, phone: `97${r}06`, email: `priya${r}@example.com`,
+      name: "Priya Menon", postcode: `${r}5`, address_line: "5 Park Lane", email_verified: true },
   ],
   loyalty: (r) => [
     { member_id: `W6-${r}-L1`, mobile: `97${r}02`, postcode: `${r}3` },
