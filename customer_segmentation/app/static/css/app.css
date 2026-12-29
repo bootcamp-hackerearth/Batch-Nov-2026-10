@@ -1,0 +1,282 @@
+:root {
+  --color-brand: #0b3d5c;
+  --color-accent: #0a6ea1;
+  --color-on-brand: #ffffff;
+  --color-page-bg: #f4f7f9;
+  --color-surface: #ffffff;
+  --color-border: #d3dce3;
+  --color-text: #1f2933;
+  --color-text-muted: #4a5864;
+  --color-footer-bg: #e3e9ee;
+  --radius: 0.5rem;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  color-scheme: light;
+}
+
+body[data-theme="dark"] {
+  --color-page-bg: #121a21;
+  --color-surface: #1b252e;
+  --color-border: #2e3b47;
+  --color-text: #e6edf2;
+  --color-text-muted: #a9b7c3;
+  --color-footer-bg: #1b252e;
+  --color-accent: #5ab0e0;
+  --color-brand: #0b2a40;
+  --color-on-brand: #ffffff;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-page-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+body[data-theme="dark"] .card,
+body[data-theme="dark"] .modal-content,
+body[data-theme="dark"] .form-control,
+body[data-theme="dark"] .form-select,
+body[data-theme="dark"] .input-group-text {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+body[data-theme="dark"] .form-control::placeholder {
+  color: var(--color-text-muted);
+}
+
+body[data-theme="dark"] .form-control:disabled,
+body[data-theme="dark"] .form-select:disabled {
+  background-color: var(--color-footer-bg);
+}
+
+body[data-theme="dark"] .btn-close {
+  filter: invert(1);
+}
+
+body[data-theme="dark"] h1,
+body[data-theme="dark"] .dashboard-number {
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-accent);
+}
+
+h1 {
+  margin-bottom: 1rem;
+  color: var(--color-brand);
+}
+
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text);
+}
+
+.text-muted,
+.form-text {
+  color: var(--color-text-muted) !important;
+}
+
+.app-header {
+  background-color: var(--color-brand);
+  border-bottom: 4px solid var(--color-accent);
+}
+
+.app-navbar {
+  background-color: var(--color-brand);
+}
+
+.navbar-dark .navbar-brand,
+.navbar-dark .navbar-nav .nav-link {
+  color: var(--color-on-brand);
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  opacity: 0.9;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.navbar-dark .navbar-nav .nav-link[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35rem;
+}
+
+.navbar-dark .navbar-nav .nav-link.disabled {
+  color: var(--color-on-brand);
+  font-style: italic;
+  opacity: 0.65;
+}
+
+.navbar-dark .navbar-toggler {
+  border-color: var(--color-on-brand);
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .navbar-expand-md .container {
+    flex-wrap: wrap;
+  }
+
+  .navbar-expand-md .navbar-collapse {
+    flex-basis: 100%;
+  }
+
+  .navbar-expand-md .navbar-nav {
+    justify-content: flex-end;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1090;
+  top: 0;
+  left: 0;
+  padding: 0.5rem 1rem;
+  transform: translateY(-150%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+header :focus-visible {
+  outline-color: var(--color-on-brand) !important;
+}
+
+.card,
+.modal-content,
+.form-control,
+.form-select,
+.btn,
+.alert {
+  border-radius: var(--radius);
+}
+
+.card,
+.modal-content {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+.card-title {
+  color: var(--color-text);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--color-on-brand);
+  --bs-btn-bg: var(--color-brand);
+  --bs-btn-border-color: var(--color-brand);
+  --bs-btn-hover-color: var(--color-on-brand);
+  --bs-btn-hover-bg: var(--color-accent);
+  --bs-btn-hover-border-color: var(--color-accent);
+  --bs-btn-active-color: var(--color-on-brand);
+  --bs-btn-active-bg: var(--color-accent);
+  --bs-btn-active-border-color: var(--color-accent);
+  --bs-btn-disabled-color: var(--color-on-brand);
+  --bs-btn-disabled-bg: var(--color-brand);
+  --bs-btn-disabled-border-color: var(--color-brand);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-text-muted);
+  --bs-btn-border-color: var(--color-text-muted);
+  --bs-btn-hover-color: var(--color-text);
+  --bs-btn-hover-bg: var(--color-footer-bg);
+  --bs-btn-hover-border-color: var(--color-text-muted);
+  --bs-btn-active-color: var(--color-text);
+  --bs-btn-active-bg: var(--color-footer-bg);
+  --bs-btn-active-border-color: var(--color-text-muted);
+}
+
+.form-control,
+.form-select {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-accent);
+}
+
+.code-input {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875rem;
+}
+
+.dashboard-number {
+  color: var(--color-brand);
+}
+
+.table {
+  --bs-table-color: var(--color-text);
+  --bs-table-bg: var(--color-surface);
+  --bs-table-border-color: var(--color-border);
+  --bs-table-striped-bg: var(--color-page-bg);
+  --bs-table-striped-color: var(--color-text);
+  --bs-table-hover-bg: var(--color-footer-bg);
+  --bs-table-hover-color: var(--color-text);
+}
+
+.table thead th {
+  background-color: var(--color-footer-bg);
+  color: var(--color-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app-footer {
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-footer-bg);
+  color: var(--color-text-muted);
+}
+
+.rule-row {
+  align-items: end;
+}
+
+.status-message:empty {
+  display: none;
+}
+
+body[data-theme="dark"] .text-bg-secondary {
+  color: var(--color-text) !important;
+}
