@@ -140,3 +140,9 @@ Built the base layout (header, nav, main, footer) for your Customer Segmentation
 
 W6D2
 Added action buttons for POST /api/v1/ingest/{source} with a confirmation step and status message.
+
+W6D3
+Built the review-queue list page using a Bootstrap table that loads data with fetch() from GET /api/v1/review-queue.
+
+W6D4
+Added action buttons for POST /api/v1/review-queue/{id}/decision with confirmation and a status message.
