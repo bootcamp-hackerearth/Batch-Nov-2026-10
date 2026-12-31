@@ -60,26 +60,35 @@ function lineElement() {
   return line;
 }
 
-function cellWithTwoLines(values) {
+// A cell with two lines of text (the first record, then the second).
+function valueCell(label, values) {
   const cell = document.createElement("td");
+  cell.dataset.label = label;                  // shown in front of the value on phones
+  const wrapper = document.createElement("div");
+  wrapper.className = "cell-value";
   for (const value of values) {
     const line = lineElement();
     line.textContent = textOrDash(value);
-    cell.appendChild(line);
+    wrapper.appendChild(line);
   }
+  cell.appendChild(wrapper);
   return cell;
 }
 
 function recordsCell(pair) {
   const cell = document.createElement("td");
+  cell.dataset.label = "Records";
+  const wrapper = document.createElement("div");
+  wrapper.className = "cell-value";
   for (const record of pair) {
     const line = lineElement();
     const badge = document.createElement("span");
     badge.className = "badge text-bg-secondary me-1";
     badge.textContent = record.source_system;
     line.append(badge, record.source_id);
-    cell.appendChild(line);
+    wrapper.appendChild(line);
   }
+  cell.appendChild(wrapper);
   return cell;
 }
 
@@ -95,6 +104,7 @@ function actionButton(decision, label, className, accessibleName) {
 
 function actionsCell(item) {
   const cell = document.createElement("td");
+  cell.className = "actions-cell";
   const group = document.createElement("div");
   group.className = "d-flex flex-wrap gap-2";
   group.append(
@@ -106,26 +116,39 @@ function actionsCell(item) {
   return cell;
 }
 
+// The rows turn into cards on phones, so the table roles are written out explicitly.
+function markAsTableRow(row) {
+  row.setAttribute("role", "row");
+  row.querySelectorAll("td").forEach((cell) => cell.setAttribute("role", "cell"));
+}
+
 function buildRow(item) {
   const row = document.createElement("tr");
   row.dataset.itemId = item.item_id;
 
   const score = document.createElement("td");
   score.className = "num fw-semibold";
+  score.dataset.label = "Score";
   score.textContent = Number(item.score).toFixed(2);
 
   const queued = document.createElement("td");
+  queued.className = "col-queued";
+  queued.dataset.label = "Queued";
   queued.textContent = formatQueued(item.created_at);
+
+  const postcode = valueCell("Postcode", item.fields.postcode);
+  postcode.classList.add("col-postcode");
 
   row.append(
     score,
     recordsCell(item.pair),
-    cellWithTwoLines(item.fields.name),
-    cellWithTwoLines(item.fields.postcode),
-    cellWithTwoLines(item.fields.address_line),
+    valueCell("Name", item.fields.name),
+    postcode,
+    valueCell("Address", item.fields.address_line),
     queued,
     actionsCell(item)
   );
+  markAsTableRow(row);
   return row;
 }
 
@@ -136,6 +159,7 @@ function messageRow(text) {
   cell.className = "muted-text";
   cell.textContent = text;
   row.appendChild(cell);
+  markAsTableRow(row);
   return row;
 }
 
@@ -259,6 +283,12 @@ function openConfirmation(item, decision, button) {
     badge.className = "badge text-bg-secondary me-1";
     badge.textContent = record.source_system;
     entry.append(badge, `${record.source_id} \u2013 ${textOrDash(item.fields.name[index])}`);
+
+    const details = document.createElement("div");
+    details.className = "small muted-text";
+    details.textContent = `Postcode ${textOrDash(item.fields.postcode[index])} \u00b7 ` +
+                          `Address ${textOrDash(item.fields.address_line[index])}`;
+    entry.appendChild(details);
     return entry;
   }));
 

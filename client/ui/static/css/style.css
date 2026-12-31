@@ -134,3 +134,118 @@ a {
 .pair-line {
   display: block;
 }
+
+/* ---------- W6D5: contrast and responsive fixes ---------- */
+
+/* Contrast: Bootstrap's light grey outline buttons and pink code text are too faint
+   on the page background, so they use the muted and brand colours instead. */
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-text-muted);
+  --bs-btn-border-color: var(--color-text-muted);
+  --bs-btn-hover-color: var(--color-on-brand);
+  --bs-btn-hover-bg: var(--color-text-muted);
+  --bs-btn-hover-border-color: var(--color-text-muted);
+  --bs-btn-active-color: var(--color-on-brand);
+  --bs-btn-active-bg: var(--color-text-muted);
+  --bs-btn-active-border-color: var(--color-text-muted);
+  --bs-btn-disabled-color: var(--color-text-muted);
+  --bs-btn-disabled-border-color: var(--color-text-muted);
+}
+
+code {
+  color: var(--color-brand);
+}
+
+/* Navbar: the long brand text may wrap and is smaller on phones, so the menu button stays visible */
+.app-header .navbar-brand {
+  white-space: normal;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  max-width: calc(100% - 4rem);
+}
+
+@media (min-width: 576px) {
+  .app-header .navbar-brand {
+    font-size: 1.25rem;
+    max-width: none;
+  }
+}
+
+/* Long ids and names wrap inside their cell instead of stretching the page */
+.table td,
+.table th {
+  overflow-wrap: anywhere;
+}
+
+/* Tablet: the review table drops its least important columns (the decision window shows them) */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .col-queued { display: none; }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .col-postcode { display: none; }
+}
+
+/* Phone: every table row becomes a card with a label in front of each value */
+@media (max-width: 767.98px) {
+  .table.stack-table thead {          /* header row hidden visually, kept for screen readers */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .table.stack-table,
+  .table.stack-table tbody,
+  .table.stack-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .table.stack-table tr {
+    margin-bottom: 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .table.stack-table > tbody > tr > * {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .table.stack-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    border: 0;
+    text-align: right;
+  }
+
+  .table.stack-table td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 5.5rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+
+  .table.stack-table .cell-value {
+    flex: 1 1 auto;
+  }
+
+  .table.stack-table .actions-cell {
+    display: block;
+  }
+
+  .table.stack-table .actions-cell .btn {
+    flex: 1 1 8rem;
+    min-height: 44px;                 /* comfortable touch target */
+  }
+}

@@ -18,21 +18,22 @@
   </div>
 
   <div class="table-responsive">
-    <table class="table table-striped table-hover align-middle">
+    {# The explicit roles keep the table understandable for screen readers when the rows turn into cards on phones. #}
+    <table class="table table-striped table-hover align-middle stack-table" role="table">
       <caption class="visually-hidden">Probable duplicate matches waiting for review</caption>
-      <thead>
-        <tr>
-          <th scope="col" class="num">Score</th>
-          <th scope="col">Records</th>
-          <th scope="col">Name</th>
-          <th scope="col">Postcode</th>
-          <th scope="col">Address</th>
-          <th scope="col">Queued</th>
-          <th scope="col">Decision</th>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="num">Score</th>
+          <th scope="col" role="columnheader">Records</th>
+          <th scope="col" role="columnheader">Name</th>
+          <th scope="col" role="columnheader" class="col-postcode">Postcode</th>
+          <th scope="col" role="columnheader">Address</th>
+          <th scope="col" role="columnheader" class="col-queued">Queued</th>
+          <th scope="col" role="columnheader">Decision</th>
         </tr>
       </thead>
-      <tbody id="queue-body">
-        <tr><td colspan="7" class="muted-text">Loading the review queue&hellip;</td></tr>
+      <tbody id="queue-body" role="rowgroup">
+        <tr role="row"><td role="cell" colspan="7" class="muted-text">Loading the review queue&hellip;</td></tr>
       </tbody>
     </table>
   </div>

@@ -146,3 +146,6 @@ Built the review-queue list page using a Bootstrap table that loads data with fe
 
 W6D4
 Added action buttons for POST /api/v1/review-queue/{id}/decision with confirmation and a status message.
+
+W6D5
+Reviewed your pages across phone, tablet, and desktop widths and fix any layout or contrast issues.
