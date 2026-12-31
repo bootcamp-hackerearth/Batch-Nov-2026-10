@@ -14,8 +14,10 @@ def create_app(overrides=None):
     from ui.blueprints.main import main_bp
     from ui.blueprints.ingest import ingest_bp
     from ui.blueprints.review import review_bp
+    from ui.blueprints.golden import golden_bp
     app.register_blueprint(main_bp)
     app.register_blueprint(ingest_bp)
     app.register_blueprint(review_bp)
+    app.register_blueprint(golden_bp)
 
     return app

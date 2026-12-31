@@ -24,7 +24,11 @@
              href="{{ url_for('review.page') }}"
              {% if request.blueprint == 'review' %}aria-current="page"{% endif %}>Review queue</a>
         </li>
-        <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Golden profiles</a></li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.blueprint == 'golden' %}active{% endif %}"
+             href="{{ url_for('golden.page') }}"
+             {% if request.blueprint == 'golden' %}aria-current="page"{% endif %}>Golden profiles</a>
+        </li>
         <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Segments</a></li>
         <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Dashboard</a></li>
       </ul>

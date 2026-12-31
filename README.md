@@ -149,3 +149,6 @@ Added action buttons for POST /api/v1/review-queue/{id}/decision with confirmati
 
 W6D5
 Reviewed your pages across phone, tablet, and desktop widths and fix any layout or contrast issues.
+
+W7D1
+Added action buttons for POST /api/v1/golden/{golden_id}/unmerge with confirmation and a status message.

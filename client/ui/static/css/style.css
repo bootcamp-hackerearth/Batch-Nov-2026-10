@@ -249,3 +249,39 @@ code {
     min-height: 44px;                 /* comfortable touch target */
   }
 }
+
+
+/* ---------- W7D1: golden profiles (append to client/ui/static/css/style.css) ---------- */
+
+/* Red outline button on the table: a darker red keeps 4.5:1 on the page */
+.btn-outline-danger {
+  --bs-btn-color: #8a2530;
+  --bs-btn-border-color: #8a2530;
+  --bs-btn-hover-bg: #8a2530;
+  --bs-btn-hover-border-color: #8a2530;
+  --bs-btn-active-bg: #8a2530;
+  --bs-btn-active-border-color: #8a2530;
+}
+
+.record-list {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.record-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .col-visits { display: none; }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .col-favourite { display: none; }
+}
