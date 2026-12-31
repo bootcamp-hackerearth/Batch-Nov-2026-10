@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Home · Customer Segmentation &amp; Profiling{% endblock %}
+{% block content %}
+<h1 class="h2">Customer Segmentation &amp; Profiling</h1>
+<p class="small text-muted mb-3">Ingest source records, resolve identity matches, manage consent, and export segments.</p>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Ingest</h2>
+        <p class="card-text flex-grow-1">Upload NDJSON customer records from POS, e-commerce, or loyalty.</p>
+        <a href="{{ url_for('ingest') }}" class="btn btn-brand">Open Ingest</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Review queue</h2>
+        <p class="card-text flex-grow-1">Inspect uncertain matches and decide to merge or keep separate.</p>
+        <a href="{{ url_for('review_queue') }}" class="btn btn-brand">Open Review queue</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Golden profiles</h2>
+        <p class="card-text flex-grow-1">Update customer consent preferences or unmerge wrongly linked records.</p>
+        <a href="{{ url_for('golden_profiles') }}" class="btn btn-brand">Open Golden profiles</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Segments</h2>
+        <p class="card-text flex-grow-1">Build rule-based customer segments and export consent-safe audiences.</p>
+        <a href="{{ url_for('segments') }}" class="btn btn-brand">Open Segments</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Dashboard</h2>
+        <p class="card-text flex-grow-1">View live counts for ingested batches, open reviews, and exports.</p>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-brand">Open Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
