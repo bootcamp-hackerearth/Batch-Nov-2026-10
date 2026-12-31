@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Customer Segmentation &amp; Profiling{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100" data-api-base="{{ api_base }}">
+  <a href="#main-content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <nav class="navbar navbar-expand-md navbar-dark container" aria-label="Main navigation">
+      <a class="navbar-brand fw-semibold" href="{{ url_for('home') }}">Customer Segmentation &amp; Profiling</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-md-center gap-2">
+          {% set links = [
+            ('home', 'Home', url_for('home')),
+            ('ingest', 'Ingest', url_for('ingest')),
+            ('review_queue', 'Review queue', url_for('review_queue')),
+            ('golden_profiles', 'Golden profiles', url_for('golden_profiles')),
+            ('segments', 'Segments', url_for('segments')),
+            ('dashboard', 'Dashboard', url_for('dashboard'))
+          ] %}
+          {% for key, label, href in links %}
+          <li class="nav-item">
+            <a class="nav-link {% if active == key %}active{% endif %}"
+               href="{{ href }}" {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+          </li>
+          {% endfor %}
+          <li class="nav-item">
+            <button type="button" id="themeToggle" class="btn btn-sm btn-outline-light">Dark theme</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="flex-grow-1">
+    <div class="container py-4">
+      <div id="statusArea" role="status" aria-live="polite" class="mb-3"></div>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer py-3 mt-4 small">
+    <div class="container d-flex justify-content-between flex-wrap gap-2">
+      <span>RET-CP-04 · Customer Segmentation &amp; Profiling</span>
+      <span>Web client</span>
+    </div>
+  </footer>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="h5 modal-title" id="confirmTitle">Confirm action?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="confirmBody"></div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-brand" id="confirmOk">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
