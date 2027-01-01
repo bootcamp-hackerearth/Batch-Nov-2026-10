@@ -1,0 +1,33 @@
+:root {
+  --primary-color: #14476b;
+  --nav-color: #0f3450;
+  --page-bg: #f3f6f8;
+  --panel-bg: #ffffff;
+  --text-color: #1f2933;
+  --light-text: #ffffff;
+  --border-color: #d5dde3;
+  --radius: 8px;
+}
+
+body {
+  background-color: var(--page-bg);
+  color: var(--text-color);
+}
+
+.site-header {
+  background-color: var(--primary-color);
+  color: var(--light-text);
+}
+
+.site-nav,
+.site-footer {
+  background-color: var(--nav-color);
+  color: var(--light-text);
+}
+
+.panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
