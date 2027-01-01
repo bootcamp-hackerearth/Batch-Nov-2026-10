@@ -155,3 +155,6 @@ Added action buttons for POST /api/v1/golden/{golden_id}/unmerge with confirmati
 
 W7D2
 Built the segments form page with HTML5 validation that submits via fetch() to POST /api/v1/segments.
+
+W7D3
+Added action buttons for POST /api/v1/segments/{id}/export with confirmation and a status message.

@@ -95,8 +95,11 @@
       </div>
     </div>
   </div>
+
+{% include "segments/_list.html" %}
 {% endblock %}
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/segments.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/segments_list.js') }}"></script>
 {% endblock %}
