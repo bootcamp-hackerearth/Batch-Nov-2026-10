@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Segments{% endblock %}
+
+{% block content %}
+  <h1 class="page-title h2 mb-3">Create a segment</h1>
+  <p>
+    A segment is a saved group of customers that match a rule, for example
+    "spend at least 5000 and agreed to marketing email". The API saves the members
+    and the page shows how many there are. Sensitive attributes such as date of birth
+    cannot be used in a rule.
+  </p>
+
+  <div id="status-area" class="mb-3" role="status" aria-live="polite"></div>
+
+  <div class="card">
+    <div class="card-body">
+      <form id="segment-form" class="segment-form">
+        <div class="segment-grid">
+
+          <div class="grid-wide">
+            <label for="segment-name" class="form-label">Segment name</label>
+            <input type="text" id="segment-name" name="name" class="form-control"
+                   required minlength="3" maxlength="100" aria-describedby="name-help">
+            <div id="name-help" class="small muted-text mt-1">At least 3 characters.</div>
+          </div>
+
+          <div class="grid-wide">
+            <label for="segment-owner" class="form-label">Owner</label>
+            <input type="text" id="segment-owner" name="owner" class="form-control"
+                   required minlength="2" maxlength="100" autocomplete="name"
+                   aria-describedby="owner-help">
+            <div id="owner-help" class="small muted-text mt-1">Who is responsible for this segment.</div>
+          </div>
+
+          <fieldset class="grid-wide">
+            <legend class="h6">Conditions (all must be true)</legend>
+            <p class="small muted-text mb-2">Fill in at least one condition.</p>
+            <div class="segment-grid inner-grid">
+              <div>
+                <label for="min-spend" class="form-label">Spend in the last 12 months, at least</label>
+                <input type="number" id="min-spend" name="min_spend" class="form-control"
+                       min="0" max="10000000" step="1" inputmode="numeric"
+                       aria-describedby="spend-help">
+                <div id="spend-help" class="small muted-text mt-1">Amount in rupees, 0 or more.</div>
+              </div>
+
+              <div>
+                <label for="category" class="form-label">Favourite category is</label>
+                <input type="text" id="category" name="category" class="form-control"
+                       pattern="[A-Za-z][A-Za-z ]{1,49}" maxlength="50"
+                       title="Letters and spaces only, 2 to 50 characters"
+                       aria-describedby="category-help">
+                <div id="category-help" class="small muted-text mt-1">For example Apparel or Grocery.</div>
+              </div>
+
+              <div class="form-check align-self-end">
+                <input class="form-check-input" type="checkbox" id="email-consent" name="email_consent">
+                <label class="form-check-label" for="email-consent">Agreed to marketing email</label>
+              </div>
+            </div>
+          </fieldset>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="submit" class="btn btn-primary">Create segment&hellip;</button>
+          <button type="button" class="btn btn-outline-secondary" id="reset-btn">Clear form</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="segmentModal" tabindex="-1" aria-labelledby="segmentTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="segmentTitle">Create this segment?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>
+            <strong id="confirm-name"></strong>, owned by <span id="confirm-owner"></span>.
+          </p>
+          <p class="mb-1">Customers who match all of these:</p>
+          <ul id="confirm-rules" class="mb-2"></ul>
+          <p class="small muted-text mb-0">
+            The members are saved now. They are refreshed each night at 03:00.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirm-create">Yes, create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/segments.js') }}"></script>
+{% endblock %}

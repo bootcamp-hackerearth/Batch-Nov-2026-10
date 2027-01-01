@@ -148,7 +148,10 @@ W6D4
 Added action buttons for POST /api/v1/review-queue/{id}/decision with confirmation and a status message.
 
 W6D5
-Reviewed your pages across phone, tablet, and desktop widths and fix any layout or contrast issues.
+Reviewed pages across phone, tablet, and desktop widths and fix any layout or contrast issues.
 
 W7D1
 Added action buttons for POST /api/v1/golden/{golden_id}/unmerge with confirmation and a status message.
+
+W7D2
+Built the segments form page with HTML5 validation that submits via fetch() to POST /api/v1/segments.

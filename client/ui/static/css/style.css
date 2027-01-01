@@ -285,3 +285,49 @@ code {
 @media (min-width: 768px) and (max-width: 991.98px) {
   .col-favourite { display: none; }
 }
+
+/* ---------- W7D2: CSS Grid for the segments form ---------- */
+
+/* One column on phones. Name and owner stack; the conditions stack. */
+.segment-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+/* Inside the conditions box: spend, category and the checkbox side by side on desktop. */
+.inner-grid {
+  margin-top: 0.5rem;
+}
+
+.grid-wide {
+  grid-column: 1 / -1;          /* spans every column */
+}
+
+.segment-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.segment-form legend {
+  color: var(--color-brand);
+  margin-bottom: 0.25rem;
+}
+
+/* Tablet and up: the name and owner sit side by side, the conditions use a 2fr 1fr layout. */
+@media (min-width: 768px) {
+  .segment-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inner-grid {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+
+  .inner-grid > .form-check {
+    grid-column: 1 / -1;        /* the checkbox takes its own row */
+  }
+}
