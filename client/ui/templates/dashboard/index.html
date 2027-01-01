@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="page-title h2 mb-0">Dashboard</h1>
+    <div class="d-flex align-items-center gap-2">
+      <span id="dashboard-updated" class="small muted-text"></span>
+      <button type="button" class="btn btn-outline-secondary" id="dashboard-refresh">Refresh</button>
+    </div>
+  </div>
+
+  <p>Key counts from the customer identity service. The numbers are read from the database each time you refresh.</p>
+
+  <div id="dashboard-status" class="mb-3" role="status" aria-live="polite"></div>
+
+  <div class="row g-3">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-records">
+        <div class="card-body">
+          <h2 id="t-records" class="h6 card-title">Source records</h2>
+          <p class="display-6 stat-value mb-1" id="stat-records">&mdash;</p>
+          <p class="small muted-text mb-0" id="stat-records-detail">Loading&hellip;</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-links">
+        <div class="card-body">
+          <h2 id="t-links" class="h6 card-title">Linked records</h2>
+          <p class="display-6 stat-value mb-1" id="stat-links">&mdash;</p>
+          <p class="small muted-text mb-0">Each one belongs to a golden profile</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-profiles">
+        <div class="card-body">
+          <h2 id="t-profiles" class="h6 card-title">Golden profiles</h2>
+          <p class="display-6 stat-value mb-1" id="stat-profiles">&mdash;</p>
+          <p class="small muted-text mb-0">One per real customer</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-merged">
+        <div class="card-body">
+          <h2 id="t-merged" class="h6 card-title">Merged profiles</h2>
+          <p class="display-6 stat-value mb-1" id="stat-merged">&mdash;</p>
+          <p class="small muted-text mb-0">Built from two or more records</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-consent">
+        <div class="card-body">
+          <h2 id="t-consent" class="h6 card-title">Marketing email consent</h2>
+          <p class="display-6 stat-value mb-1" id="stat-consent">&mdash;</p>
+          <p class="small muted-text mb-0">Customers whose latest change is &ldquo;agreed&rdquo;</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-review">
+        <div class="card-body">
+          <h2 id="t-review" class="h6 card-title">Open review items</h2>
+          <p class="display-6 stat-value mb-1" id="stat-review">&mdash;</p>
+          <p class="small mb-0">
+            <span id="stat-review-badge" class="badge text-bg-secondary">Checking&hellip;</span>
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-segments">
+        <div class="card-body">
+          <h2 id="t-segments" class="h6 card-title">Saved segments</h2>
+          <p class="display-6 stat-value mb-1" id="stat-segments">&mdash;</p>
+          <p class="small muted-text mb-0">Rules that define a campaign audience</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <section class="card h-100" aria-labelledby="t-next">
+        <div class="card-body">
+          <h2 id="t-next" class="h6 card-title">Next steps</h2>
+          <p class="small mb-0">
+            Open the <a href="{{ url_for('review.page') }}">review queue</a> to decide on probable
+            matches, or <a href="{{ url_for('segments.page') }}">create a segment</a>.
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

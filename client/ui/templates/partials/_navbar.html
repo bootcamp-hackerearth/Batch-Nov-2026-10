@@ -34,7 +34,11 @@
              href="{{ url_for('segments.page') }}"
              {% if request.blueprint == 'segments' %}aria-current="page"{% endif %}>Segments</a>
         </li>
-        <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Dashboard</a></li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}"
+             href="{{ url_for('dashboard.page') }}"
+             {% if request.blueprint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        </li>
       </ul>
     </div>
   </div>

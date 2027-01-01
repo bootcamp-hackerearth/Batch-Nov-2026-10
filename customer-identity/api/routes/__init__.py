@@ -5,6 +5,7 @@ from api.routes.ingest_routes import ingest_bp
 from api.routes.review_routes import review_bp
 from api.routes.sales_routes import sales_bp
 from api.routes.segment_routes import segment_bp
+from api.routes.stats_routes import stats_bp
 
 
 def register_blueprints(app):
@@ -15,3 +16,4 @@ def register_blueprints(app):
     app.register_blueprint(consent_bp)
     app.register_blueprint(segment_bp)
     app.register_blueprint(sales_bp)
+    app.register_blueprint(stats_bp)

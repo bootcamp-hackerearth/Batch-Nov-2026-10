@@ -331,3 +331,12 @@ code {
     grid-column: 1 / -1;        /* the checkbox takes its own row */
   }
 }
+
+
+/* ---------- W7D4: dashboard ---------- */
+
+/* Big numbers use the brand colour (10.6:1 on the page background) */
+.stat-value {
+  color: var(--color-brand);
+  font-variant-numeric: tabular-nums;
+}

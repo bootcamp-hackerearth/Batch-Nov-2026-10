@@ -158,3 +158,6 @@ Built the segments form page with HTML5 validation that submits via fetch() to P
 
 W7D3
 Added action buttons for POST /api/v1/segments/{id}/export with confirmation and a status message.
+
+W7D4
+Built a dashboard with Bootstrap cards displaying key counts and status from source_record, identity_link, golden_profile, and consent.
